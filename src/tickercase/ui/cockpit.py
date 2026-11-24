@@ -997,7 +997,7 @@ def methods_info(zh: bool, label: str) -> str:
 
 def footer(zh: bool) -> str:
     return (f'<div class="tc-row tc-between" style="flex-wrap:wrap;gap:12px 24px"><span class="tc-serif tc-footnote">'
-            f'{esc(L(zh, "研究用途，不构成投资建议。概率为市场隐含或模型输出，不是保证。", "Research use only, not investment advice. Probabilities are market-implied or model output, not guarantees."))}</span>'
+            f'{esc(L(zh, "仅供研究，不构成投资建议。这里的概率来自市场价格和模型，没有一个是保证。", "For research only. Nothing here is investment advice. The probabilities come from market prices and models, and none of them is a guarantee."))}</span>'
             f'<span class="tc-row" style="gap:14px"><span class="tc-stripes tc-stripes-v" aria-hidden="true"><span style="background:#C49A4A;width:22px"></span>'
             f'<span style="background:#A8623A;width:14px"></span><span style="background:#7E3B2A;width:8px"></span></span>{dymo("SYSEN 5151 · TEAM 12")}</span></div>')
 

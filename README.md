@@ -42,6 +42,15 @@ TickerCase is a stock-only take on [komako-workshop/digital-oracle](https://gith
 
 The range is [min, max] of the usable methods; the tier follows the middle estimate (<5% lottery, 5–20% unlikely, 20–50% possible, >50% likely). Where methods disagree, the page says which is higher and what each measures. Context layers: insider Form 4 transactions split by code (only P purchases and S sales are trades by choice; grants, exercises and tax withholding are not selling), Polymarket contracts on the ticker, CNN Fear & Greed, S&P 500 and Nasdaq-100 returns over the same length. The page shows each data step as it runs and which ones failed. A live RKLB run fetches all eleven steps in about 12 seconds.
 
+## Said as a person would say it (v0.26.0)
+
+The words of the one path were rewritten in both languages, and every card now opens with one everyday sentence.
+
+- **The start page**: three cards say what happens (tell us what you heard, we go through the data, you see the odds). The key reads "See the odds".
+- **In plain words**: the details of each card (the chips of the answer screen, the big news card, and every card under the three questions) begin with one sentence that says what the figures come to, for example "Buying at today's price is paying 14 years of its revenue up front." The exact figures and the limits of each number stay below it.
+- **Written by rules**: each sentence is chosen by code from the same numbers as the card (`Reason.plain`, `Chip.plain`, `EventCard.plain` in `plain.py`), by the same three bands as the sign of the card. No model writes one.
+- **The disclaimer** keeps its meaning: "This number is a likelihood worked out from public data. It gives no advice to buy or sell."
+
 ## When the market source does not answer (v0.25.0)
 
 The risk assessment of Lab Manual Chapter 12 (`docs/risks.md`) put one risk in the red area: the market data source changes, slows or blocks the product, and three of the four methods lose their inputs (R.2). The product now contains that failure.

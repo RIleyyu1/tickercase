@@ -135,6 +135,9 @@ CSS = """<style>
 .tcs-rc[open] .more{opacity:.45}
 .tcs-rc p{margin:8px 0 0;padding-top:8px;border-top:1px dashed #8D8163;font-size:14.5px;line-height:1.6;color:#3A3327}
 .tcs-rc p small{display:block;margin-top:6px;font-size:13.5px;color:#5C5340}
+.tcs-pl{display:block;margin-bottom:7px;font-size:16px;font-weight:700;line-height:1.5;color:#17140F}
+.tcs-pl i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.06em;margin-right:7px;padding:1px 6px;border:1.5px solid #17140F;background:#D9B25F;color:#17140F;vertical-align:2px}
+.tcs-chip .tcs-pl{color:var(--ph);font-weight:400;font-size:17px}
 .tcs-rc.sm{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),3px 3px 0 var(--ink);background:rgba(255,250,235,.22)}
 .tcs-rc.sm:hover{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),7px 9px 0 var(--ink)}
 .tcs-evs{grid-template-columns:1fr;margin:0 0 6px}
@@ -227,17 +230,17 @@ def bridge(zh: bool) -> str:
 
 
 def start_head(zh: bool) -> str:
-    return (f'<h1 class="tcs-h1">{esc(L(zh, "有人说某只股票会涨到多少？", "Someone says a stock will reach a certain price?"))}<br>'
-            f'{esc(L(zh, "输入这句话，看看它成真的可能性有多大。", "Type the sentence in and see how likely it is."))}'
+    return (f'<h1 class="tcs-h1">{esc(L(zh, "听人说哪只股票要涨到多少？", "Heard that a stock is headed for some price?"))}<br>'
+            f'{esc(L(zh, "把这句话打进来，看它有几成可能成真。", "Type the claim in and see the odds that it comes true."))}'
             f'<span class="tcs-cur" aria-hidden="true">▍</span></h1>'
-            f'<p class="tcs-lead">{esc(L(zh, "不用懂股票。", "No stock knowledge needed."))}</p>')
+            f'<p class="tcs-lead">{esc(L(zh, "不用懂股票。", "You do not need to know stocks."))}</p>')
 
 
 def cards(zh: bool) -> str:
     items = [
-        (L(zh, "你说一句话", "You say one sentence"), L(zh, "公司、价格、时间，像聊天一样写。", "Company, price and time, in your own words.")),
-        (L(zh, "我们查公开数据", "We check public data"), L(zh, "财报、股价、期权，都是免费的公开来源。", "Filings, prices and options, all free public sources.")),
-        (L(zh, "给你一个数字和理由", "You get a number and reasons"), L(zh, "百分之几的可能，为什么。不是买卖建议。", "A percentage and why. Not advice to buy or sell.")),
+        (L(zh, "先说你听到的", "Tell us what you heard"), L(zh, "怎么顺口怎么写，一句就够。", "In your own words. One sentence is enough.")),
+        (L(zh, "我们去翻数据", "We go through the data"), L(zh, "财报、历年股价，还有期权市场押的价。", "Its filings, its price history, and what options traders are betting.")),
+        (L(zh, "告诉你有几成可能", "You see the odds"), L(zh, "附上这个数是怎么来的。买不买你自己定。", "And where the number comes from. Buying stays your call.")),
     ]
     return '<div class="tcs-three">' + "".join(
         f'<div class="tcs-card" style="animation-delay:{0.15 * n:.2f}s,{1 + 0.9 * n:.1f}s"><i>{n + 1}</i><div><b>{esc(a)}</b><span>{esc(b)}</span></div></div>'
@@ -284,9 +287,9 @@ def confirm_sentence(zh: bool, r: Restated) -> str:
 WORK_GROUPS = [
     (("读这家公司的财报和公告", "Reading the company's filings"), ("sec_filings", "sec_facts", "insiders")),
     (("看过去的股价", "Looking at past prices"), ("price_history", "price_base_rate", "benchmarks", "risk_free_rate")),
-    (("看期权市场怎么给这件事定价", "Checking how the options market prices it"), ("options", "earnings_date")),
-    (("看新闻和市场情绪", "Looking at headlines and market mood"), ("prediction_markets", "fear_greed", "news")),
-    (("对比规模相近的公司，汇总成一个数字", "Comparing with similar companies and putting it together"), ("base_rate", "market_structure")),
+    (("看期权市场上大家怎么押", "Seeing what options traders are betting"), ("options", "earnings_date")),
+    (("看最近的新闻和市场情绪", "Reading recent headlines and the mood of the market"), ("prediction_markets", "fear_greed", "news")),
+    (("找差不多大的公司比一比，合成一个数", "Comparing companies of its size and adding it all up"), ("base_rate", "market_structure")),
 ]
 
 
@@ -306,10 +309,10 @@ def working(steps: dict, zh: bool, labels: Optional[dict] = None) -> str:
             cls, mark = "wait", "·"
         text = L(zh, zh_text, en_text) + ("…" if cls == "run" else "")
         if cls == "bad":
-            text += L(zh, "（这部分没取到）", " (this part could not be fetched)")
+            text += L(zh, "（这块没拿到）", " (we could not get this part)")
         rows.append(f'<div class="tcs-step {cls}"><i>{mark}</i><span>{esc(text)}</span></div>')
     share = round(100 * done / total) if total else 0
-    head = L(zh, "正在查数据，通常需要 20 到 30 秒", "Checking the data; this usually takes 20 to 30 seconds")
+    head = L(zh, "正在查，一般 20 秒左右", "Looking it up. This takes about 20 seconds.")
     return crt(f'<div class="tcs-claim">{esc(head)}</div><div class="tcs-steps">{"".join(rows)}</div><div class="tcs-bar"><span style="width:{share}%"></span></div>')
 
 
@@ -361,10 +364,17 @@ def answer_screen(zh: bool, h: Headline, claim: tuple[str, str], chips: Optional
     verdict = f'<div class="tcs-verdict">{_typed(h.word[i] + L(zh, "：", ":"))}<br>{_number(zh, h)}</div>'
     chip_html = "".join(
         f'<details class="tcs-chip {c.kind}" style="animation-delay:{3.0 + 0.15 * n:.2f}s"><summary><span class="k">{esc(c.label[i])}</span>'
-        + (f"<b>{esc(c.value[i])}</b>" if c.value[i] else "") + f'<u>ⓘ</u></summary><p>{esc(c.full[i])}</p></details>'
+        + (f"<b>{esc(c.value[i])}</b>" if c.value[i] else "") + f'<u>ⓘ</u></summary><p>{_plain(zh, c.plain)}{esc(c.full[i])}</p></details>'
         for n, c in enumerate(chips or []))
     return crt(f'<div class="tcs-claim">{esc(claim[i])}</div>{verdict}{_scale(zh, h, parts or [], calibrated)}'
                + (f'<div class="tcs-chips">{chip_html}</div>' if chip_html else ""), live=True)
+
+
+def _plain(zh: bool, pair) -> str:
+    """The one everyday sentence that opens the details of a card, before the exact figures."""
+    if not pair:
+        return ""
+    return f'<span class="tcs-pl"><i>{L(zh, "大白话", "In plain words")}</i>{esc(pair[1 if zh else 0])}</span>'
 
 
 def outcomes(zh: bool, lead: tuple[str, str], items: list[Outcome], how: tuple[str, str]) -> str:
@@ -393,7 +403,7 @@ def reasons(zh: bool, items: list[Reason], basis: str = "", context: str = "") -
     """The reasons as cards in two groups: what the main number rests on, then the numbers shown for context.
     A card shows a title, one number and one line; the full sentence and the limit of the number open under ⓘ."""
     if not items:
-        return f'<p class="tcs-lead">{esc(L(zh, "这次没有足够的数据列出理由。", "There was not enough data to list reasons this time."))}</p>'
+        return f'<p class="tcs-lead">{esc(L(zh, "这次没有足够的数据列出理由。", "The data was too thin to list reasons this time."))}</p>'
     word = {"+": (L(zh, "＋ 支持", "+ For"), "p"), "-": (L(zh, "－ 反对", "− Against"), "m"), "0": (L(zh, "· 中性", "· Neutral"), "n")}
     i = 1 if zh else 0
 
@@ -406,7 +416,7 @@ def reasons(zh: bool, items: list[Reason], basis: str = "", context: str = "") -
         if r.weight:
             share = (f'<span class="wb"><span style="width:{round(r.weight * 100)}%"></span></span>'
                      f'<span class="wl">{L(zh, "占", "share")} {round(r.weight * 100)}%</span>')
-        body = esc(r.text[i]) + (f"<small>{esc(r.note[i])}</small>" if r.note else "")
+        body = _plain(zh, r.plain) + esc(r.text[i]) + (f"<small>{esc(r.note[i])}</small>" if r.note else "")
         return (f'<details class="tcs-rc {cls}{" sm" if small else ""}" style="--d:{0.25 + 0.18 * n:.2f}s;animation-delay:{0.25 + 0.18 * n:.2f}s,{1.5 + 0.8 * n:.1f}s">'
                 f'<summary><span class="ttl">{esc(title)}</span><span class="tag">{esc(tag)}</span>'
                 + (f'<span class="val">{esc(r.value if isinstance(r.value, str) else r.value[i])}</span>' if r.value else "")
@@ -434,7 +444,7 @@ def events(zh: bool, items: list[EventCard]) -> str:
                 f'<span class="ttl">{esc(e.title[i])}</span><span class="tag">{esc(e.tag[i])}</span>'
                 + (f'<span class="val">{esc(e.value)}</span>' if e.value else "")
                 + f'<span class="sh">{esc(e.short[i])}</span><u class="more">ⓘ {L(zh, "细节", "details")}</u></summary>'
-                f'<p>{esc(e.full[i])}' + (f"<small>{L(zh, '来源：', 'Sources: ')}{links}</small>" if links else "") + "</p></details>")
+                f'<p>{_plain(zh, e.plain)}{esc(e.full[i])}' + (f"<small>{L(zh, '来源：', 'Sources: ')}{links}</small>" if links else "") + "</p></details>")
     return f'<div class="tcs-cards tcs-evs">{out}</div>' if out else ""
 
 

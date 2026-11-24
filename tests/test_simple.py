@@ -121,7 +121,7 @@ def test_the_simple_view_is_the_default_and_opens_on_one_sentence(simple_env):
     at = start()
     assert at.session_state["ui"] == "simple"
     assert "btn_s_read" in keys(at) and "btn_prefill" not in keys(at) and "btn_boot_enter" not in keys(at)
-    assert "how likely" in page_text(at)
+    assert "the odds" in page_text(at)
 
 
 def test_one_sentence_one_confirmation_one_answer(simple_env):
@@ -139,7 +139,7 @@ def test_one_sentence_one_confirmation_one_answer(simple_env):
     result = at.session_state["result"]
     answer = page_text(at)
     assert plain.headline(result).word[0] in answer
-    assert "not advice to buy or sell" in answer
+    assert "no advice to buy or sell" in answer
     assert {"btn_s_ev_price", "btn_s_ev_money", "btn_s_ev_number", "btn_s_again"} <= keys(at)
     assert not [r for r in at.radio if r.key == "ui"]          # one path: no switch between two views
     assert "Three questions" in answer and "How much of what it earns" in answer
@@ -567,3 +567,18 @@ def test_the_sec_provider_reads_cash_flow_capital_spending_and_research():
     assert [float(p.value) for p in facts.operating_cash_flow] == [300] and [float(p.value) for p in facts.capital_expenditure] == [50]
     assert [float(p.value) for p in facts.research_development] == [120] and [float(p.value) for p in facts.share_based_compensation] == [30]
     assert facts.capital_expenditure[0].concept == "PaymentsToAcquireProductiveAssets"     # the second concept, when the first is not reported
+
+
+# ------------------------------------------------------------------ v0.26.0: one everyday sentence opens the details of each card
+
+
+def test_every_card_opens_with_one_everyday_sentence_in_both_languages(tmp_path):
+    for c in cases_of(tmp_path):
+        cards = plain.price_cards(c) + plain.money_cards(c) + plain.number_cards(c) + plain.answer_chips(c)
+        assert cards
+        for x in cards:
+            assert x.plain and x.plain[0] and x.plain[1], x
+            assert "None" not in x.plain[0] + x.plain[1] and "nan" not in x.plain[0] + x.plain[1]
+        html = sm.reasons(True, plain.number_cards(c))
+        assert html.count("tcs-pl") == len(plain.number_cards(c))
+    assert sm.CSS.count("<") == 2
