@@ -367,7 +367,7 @@ def build_report(
                             f"有 {len(supporting)} 项检查支持观点：" + "、".join(i.title_zh for i in supporting) + "。"))
     s1, s2 = (e1.stance if e1 else None), (e2.stance if e2 else None)
     if s1 == "contrary" and s2 == "supporting":
-        divergences.append(T("Valuation is not the problem (the assumed multiple is not above today's); the problem is results: "
+        divergences.append(T("The assumed multiple is not above today's, so the gap is in results: "
                              f"{metric.en} would have to grow far faster than it has.",
                              f"问题不在估值（假设的倍数不比今天高），而在业绩：{metric.zh}需要的增长远超过去。"))
     if s1 in ("supporting", "neutral") and s2 == "contrary":
@@ -376,7 +376,7 @@ def build_report(
     if past_price is not None and annual_ret is not None and hist is not None:
         if past_price >= annual_ret and s1 == "contrary" and hist < past_price:
             divergences.append(T(f"The stock has risen at the needed pace before ({pct(past_price, True)} a year), but {metric.en} did not keep up "
-                                 f"({pct(hist, True)}): past gains came mostly from a richer valuation, which is hard to repeat.",
+                                 f"({pct(hist, True)}): past gains came mostly from a higher valuation, which is hard to repeat.",
                                  f"股价过去涨得够快（每年 {pct(past_price, True)}），但{metric.zh}没有跟上（每年 {pct(hist, True)}）："
                                  "过去的涨幅主要来自估值变贵，这很难一直重复。"))
         elif past_price >= annual_ret and s1 == "contrary" and req is not None:
@@ -387,7 +387,7 @@ def build_report(
             divergences.append(T(f"{metric.en.capitalize()} has grown fast enough, but the share price has not followed so far.",
                                  f"{metric.zh}增长够快，但股价到目前为止没有跟上。"))
     if e3 is not None and "reported_annual_change" in e3.measured and Decimal(e3.measured["reported_annual_change"]) > Decimal("0.03"):
-        divergences.append(T("The share count is growing quickly, so company-level growth turns into less per-share growth.",
+        divergences.append(T("The share count is growing quickly, so the company's growth turns into less growth per share.",
                              "股数增长较快，公司整体的增长分到每股上会变少。"))
 
     # ------------------------------------------------------------------ time view
@@ -497,7 +497,7 @@ def build_report(
                                           meaning=T("how much movement traders pay for", "交易者为多大的波动付费")))
         pricing.rows.append(ReportRow(
             signal=T("Highest strike listed", "最高行权价"), data=T(f"{options.max_strike}", f"{options.max_strike}"),
-            meaning=T(f"open interest at or above {claim.target_price}: {options.oi_at_or_above_target:,} contracts" + (" — nobody holds a bet at the target" if options.oi_at_or_above_target == 0 else ""),
+            meaning=T(f"open interest at or above {claim.target_price}: {options.oi_at_or_above_target:,} contracts" + ("; nobody holds a bet at the target" if options.oi_at_or_above_target == 0 else ""),
                       f"目标价 {claim.target_price} 及以上的未平仓合约 {options.oi_at_or_above_target:,} 张" + ("——没有人押注目标价" if options.oi_at_or_above_target == 0 else "")),
             tone="bad" if options.oi_at_or_above_target == 0 else "neutral"))
     if oracle is not None:
@@ -505,10 +505,10 @@ def build_report(
         if m1 is not None:
             touch_gap = bool(m1.touch_probability) and m1.touch_probability >= 0.01 and m1.touch_probability > 2 * m1.probability
             pricing.rows.append(ReportRow(
-                signal=T("Option-implied probability", "期权隐含概率"),
+                signal=T("Probability implied by options", "期权隐含概率"),
                 data=T(f"end above target {prob(m1.probability)}, touch {prob(m1.touch_probability)}",
                        f"到期高于目标 {prob(m1.probability)}，期间触及 {prob(m1.touch_probability)}"),
-                meaning=T("touching is far likelier than being there at the end; that follows from volatility itself, not a forecast of a fall"
+                meaning=T("touching is far likelier than being there at the end; that gap comes from volatility and does not forecast a fall"
                           if touch_gap else "risk-neutral, priced by traders",
                           "期间触及远比到期守住容易；这是波动本身带来的，不代表预计会回落" if touch_gap else "风险中性概率，由交易者定价"),
                 tone="bad" if m1.probability < 0.05 else "neutral"))
@@ -516,7 +516,7 @@ def build_report(
         if prediction.markets:
             for mk in prediction.markets[:2]:
                 pricing.rows.append(ReportRow(signal=T("Polymarket", "Polymarket"), data=T(mk.question, mk.question),
-                                              meaning=T(f"Yes {mk.probability_yes * 100:.0f}%, ends {mk.end_date:%Y-%m-%d}: a short-term contract, far shorter than the claim" if mk.probability_yes is not None and mk.end_date else "price unavailable",
+                                              meaning=T(f"Yes {mk.probability_yes * 100:.0f}%, ends {mk.end_date:%Y-%m-%d}: a contract far shorter than the claim" if mk.probability_yes is not None and mk.end_date else "price unavailable",
                                                         f"「是」{mk.probability_yes * 100:.0f}%，{mk.end_date:%Y-%m-%d} 结束：短期合约，远短于观点的期限" if mk.probability_yes is not None and mk.end_date else "无价格")))
         else:
             pricing.rows.append(ReportRow(signal=T("Polymarket", "Polymarket"), data=T("no open contract on this stock", "没有这只股票的在售合约"),
@@ -527,7 +527,7 @@ def build_report(
         ex_en = ", ".join(f"{e['name']} ({float(e['cagr']) * 100:.0f}%/yr)" for e in base_rate.examples[:3])
         ex_zh = "、".join(f"{e['name']}（每年 {float(e['cagr']) * 100:.0f}%）" for e in base_rate.examples[:3])
         rates.rows.append(ReportRow(
-            signal=T(f"Similar-sized companies reaching {pct(base_rate.required_cagr)} {metric.en} growth", f"同规模公司达到每年 {pct(base_rate.required_cagr)} {metric.zh}增速"),
+            signal=T(f"Companies of similar size reaching {pct(base_rate.required_cagr)} {metric.en} growth", f"同规模公司达到每年 {pct(base_rate.required_cagr)} {metric.zh}增速"),
             data=T(f"{base_rate.achieved} of {base_rate.companies} ({(base_rate.rate or 0) * 100:.1f}%), {base_rate.start_year}–{base_rate.end_year}",
                    f"{base_rate.companies} 家中 {base_rate.achieved} 家（{(base_rate.rate or 0) * 100:.1f}%），{base_rate.start_year}–{base_rate.end_year}"),
             meaning=T(f"median {pct(base_rate.median_cagr or Decimal(0))} a year; fastest: {ex_en}", f"中位数每年 {pct(base_rate.median_cagr or Decimal(0))}；最快的：{ex_zh}"),
@@ -558,7 +558,7 @@ def build_report(
                    + (f" in the {insiders.filings_read} most recent of {insiders.filings_listed} filings" if insiders.filings_read < insiders.filings_listed else ""),
                    f"买入 {insiders.purchases} 笔（{money_zh(insiders.purchase_value)}），卖出 {insiders.sales} 笔（{money_zh(insiders.sale_value)}）"
                    + (f"，只统计了 {insiders.filings_listed} 份中最近的 {insiders.filings_read} 份" if insiders.filings_read < insiders.filings_listed else "")),
-            meaning=T(f"{plan_share * 100:.0f}% of sales under pre-set 10b5-1 plans (less informative); {insiders.sellers} sellers, {insiders.buyers} buyers",
+            meaning=T(f"{plan_share * 100:.0f}% of sales under 10b5-1 plans set in advance (less informative); {insiders.sellers} sellers, {insiders.buyers} buyers",
                       f"其中 {plan_share * 100:.0f}% 的卖出属于预先设定的 10b5-1 计划（信息量较低）；卖出 {insiders.sellers} 人，买入 {insiders.buyers} 人"),
             tone="bad" if insiders.purchases == 0 and insiders.sales > 0 else "good" if insiders.purchases > insiders.sales else "neutral"))
         env.rows.append(ReportRow(
@@ -621,7 +621,7 @@ def build_report(
             headwinds.append(T(f"Insiders made no open-market purchases in 12 months while selling {money_en(insiders.sale_value)}.",
                                f"内部人 12 个月内没有任何公开市场买入，同时卖出 {money_zh(insiders.sale_value)}。"))
     if sentiment is not None and sentiment.score < 30:
-        headwinds.append(T(f"Market mood is fearful (Fear & Greed {sentiment.score:.0f}), a headwind for high-growth stories.",
+        headwinds.append(T(f"Market mood is fearful (Fear & Greed {sentiment.score:.0f}), which works against fast-growing stocks.",
                             f"市场情绪偏恐惧（恐惧贪婪指数 {sentiment.score:.0f}），对高增长故事不利。"))
 
     fundamentals = ReportLayer(title=T("Layer 3 · Fundamentals", "第 3 层 · 基本面"),

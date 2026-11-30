@@ -120,10 +120,10 @@ def _pct(p: Optional[float]) -> str:
 def band_note(base_rate: BaseRate) -> Text:
     """Which size band the similar companies came from."""
     if base_rate.band_widened:
-        return T("Fewer than 30 companies were within 0.5x–2x of this company's size, so the band was widened to 0.25x–4x; "
+        return T("Fewer than 30 companies were within 0.5x to 2x of this company's size, so the band was widened to 0.25x to 4x; "
                  "the companies compared are less alike.",
                  "规模在本公司 0.5–2 倍之间的公司不到 30 家，所以范围放宽到 0.25–4 倍；参与比较的公司没有那么相近。")
-    return T("Similar size means 0.5x–2x of this company's base-year value.", "规模相近指基期数值在本公司的 0.5–2 倍之间。")
+    return T("Similar size means 0.5x to 2x of this company's base-year value.", "规模相近指基期数值在本公司的 0.5–2 倍之间。")
 
 
 def build_oracle(
@@ -151,7 +151,7 @@ def build_oracle(
     m1_measures = T("the odds implied by option prices (risk-neutral: they include the price of risk)", "期权价格隐含的概率（风险中性：包含了风险的价格）")
     if options is not None and options.target_iv and spot:
         vol = options.target_iv
-        lim = [T("Risk-neutral probability: it prices risk, not a forecast of real-world odds.", "风险中性概率：反映的是风险定价，不是对真实概率的预测。"),
+        lim = [T("A risk-neutral probability: it includes the price of risk, so it differs from the real-world odds.", "风险中性概率：反映的是风险定价，不是对真实概率的预测。"),
                T("Uses one implied volatility for the whole period.", "整个期间只用一个隐含波动率。")]
         if options.target_iv_extrapolated:
             lim.append(T(f"No option is listed at {target:g}; the highest strike ({options.max_strike}) IV is used.",
@@ -207,7 +207,7 @@ def build_oracle(
                      f"{base_rate.companies} 家公司中，有 {base_rate.achieved} 家到 {base_rate.end_year} 年保持了每年至少 "
                      f"{pct(base_rate.required_cagr)} 的增长；中位数为每年 {pct(base_rate.median_cagr or Decimal(0))}"),
             inputs={"companies": str(base_rate.companies), "achieved": str(base_rate.achieved), "required_cagr": format(base_rate.required_cagr, "f")},
-            limitations=[T("Probability of the business condition, not of the price; the valuation assumption still has to hold.",
+            limitations=[T("This is the probability of the business condition; for the price, the valuation assumption also has to hold.",
                            "这是业绩条件的概率，不是股价的概率；估值假设仍需成立。"),
                          T(base_rate.note, "只统计两年都还在申报的公司，被收购或退市的公司不在其中，所以比例偏乐观。")]
             + [band_note(base_rate)]
@@ -216,7 +216,7 @@ def build_oracle(
                   f"剔除了 {base_rate.dropped_mis_scaled} 家公司：{'它' if base_rate.dropped_mis_scaled == 1 else '它们'}同一年在 SEC 的两个营收数字相差 100 倍以上（申报时把千元当成了元），无法判断哪个对。")]
                if base_rate.dropped_mis_scaled else [])
             + ([T(f"{base_rate.dropped_funds} fund{'' if base_rate.dropped_funds == 1 else 's'} or commodity trust{'' if base_rate.dropped_funds == 1 else 's'} "
-                  "left out (such as gold trusts): their revenue follows what they hold, not a business.",
+                  "left out (such as gold trusts): their revenue follows the assets they hold.",
                   f"剔除了 {base_rate.dropped_funds} 个基金或商品信托（例如黄金信托）：它们的营收跟着持有的资产走，不是经营业务。")]
                if base_rate.dropped_funds else [])
             + ([T("The claim is about touching the price at some point; a spike does not need the business to grow into it, so this is context only.",
@@ -252,7 +252,7 @@ def build_oracle(
         methods.append(ProbabilityMethod(
             id="M4", name=m4_name, status="ok", probability=price_rate.rate, measures=m4_measures,
             touch_probability=(price_rate.touch_hits / price_rate.windows) if price_rate.touch_hits is not None else None,
-            detail=T(f"{price_rate.windows} monthly-start windows of {price_rate.window_months} months since {price_rate.history_start}: "
+            detail=T(f"{price_rate.windows} windows of {price_rate.window_months} months, one starting each month, since {price_rate.history_start}: "
                      f"{price_rate.hits} ended at least {float(price_rate.required_return) * 100:.0f}% higher"
                      + (f", {price_rate.touch_hits} reached that level at some month-end within the window" if price_rate.touch_hits is not None else "")
                      + f"; best {float(price_rate.best_return or 0) * 100:.0f}%",

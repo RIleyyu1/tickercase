@@ -97,6 +97,20 @@ class YahooOptionsProvider(Provider):
         calls.sort(key=lambda q: q.strike)
         return calls
 
+    @staticmethod
+    def _listed(quote: Mapping[str, Any]) -> Optional[Decimal]:
+        count = _f(quote.get("sharesOutstanding"))
+        return Decimal(str(quote["sharesOutstanding"])) if count and count > 0 else None
+
+    def listed_shares(self, ticker: str) -> Optional[Decimal]:
+        """How many units of the listed security the quote counts (for a depositary receipt: receipts, not ordinary shares).
+
+        One request, and it also answers for a stock without options: the quote is part of every response.
+        """
+        fetched = self.client.get_json(OPTIONS_URL.format(symbol=yahoo_symbol(ticker)))
+        quote = self._result(fetched).get("quote")
+        return self._listed(quote) if isinstance(quote, Mapping) else None
+
     def _term(self, symbol: str, expiries: list[date], stamp_by_day: dict, today: date, spot: float, have: dict[date, float]) -> list[TermPoint]:
         wanted: list[date] = []
         for days in TERM_DAYS:
@@ -174,6 +188,7 @@ class YahooOptionsProvider(Provider):
             total_call_oi=sum(q.open_interest for q in calls),
             calls=calls,
             term=term,
+            listed_shares=self._listed(quote),
             source_url=fetched.url,
             retrieved_at=retrieved,
             source_captured_at=fetched.source_captured_at,

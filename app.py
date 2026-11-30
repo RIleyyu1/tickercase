@@ -66,7 +66,7 @@ S = {
     "s_no_data": ("这只股票的财务数据这次没拿到，算不了。换一只试试，或者点“更多假设”自己填。",
                   "We could not get this stock's financial figures this time, so there is no answer. Try another stock, or press “More assumptions” and fill them in yourself."),
     "s_defaults": ("哪里读错了，点“改一下”就能改。别的假设先按常规的来，答案页会一条条列给你。",
-                   "Read something wrong? Press “Change it”. The other assumptions start at their usual values, and the answer page lists each one."),
+                   "If something was read wrong, press “Change it”. The other assumptions start at their usual values, and the answer page lists each one."),
     "s_need_text": ("先写一句话，或点一个例句。", "Write a sentence first, or press one of the examples."),
     "s_no_company": ("没认出是哪家公司。这里只能查美国上市的股票，请写公司名或股票代码，例如“英伟达三年内会涨到 300 美元”。茅台、港股、比特币暂时查不了。",
                      "We could not tell which company you mean. Only stocks listed in the US can be checked; name the company or its symbol, for example “NVDA will hit $300 in 3 years”."),
@@ -75,7 +75,7 @@ S = {
     "s_reasons": ("主要理由", "Main reasons"),
     "s_mean_h": ("要是你真买了，会怎样", "If you bought today"),
     "s_why_h": ("为什么是这个数？看三个问题", "Why this number? Three questions"),
-    "s_why_lead": ("一张卡片讲一个数。点 ⓘ 先看一句大白话，再看细节；想看算法和原始数据，点「看完整依据」。", "One card, one number. Press ⓘ for a plain sentence, then the detail. For the methods and the raw data, press “Full evidence”."),
+    "s_why_lead": ("一张卡片讲一个数。点 ⓘ 先看一句大白话，再看细节；想看算法和原始数据，点「看完整依据」。", "Each card explains one number. Press ⓘ for a plain sentence, then the detail. For the methods and the raw data, press “Full evidence”."),
     "s_q_price": ("现在这个价，已经把多少增长算进去了？", "How much growth is already in today's price?"),
     "s_q_money": ("它赚的钱，有多少落到股东手里？", "How much of what it earns reaches its owners?"),
     "s_q_number": ("{p} 是怎么算出来的？", "How was {p} worked out?"),
@@ -149,7 +149,7 @@ S = {
     # step 2: check and confirm
     "u_cnf": ("STEP 2 · CNF 核对与确认", "STEP 2 · CNF check and confirm"),
     "claim_quote": ("观点原文", "Claim"),
-    "key_inputs": (("关键输入", "从句子和公开数据读出，最容易读错，请逐项看过"), ("Key inputs", "Read from the sentence and public data; the easiest to misread, so check each one")),
+    "key_inputs": (("关键输入", "从句子和公开数据读出，最容易读错，请逐项看过"), ("Main inputs", "Read from the sentence and public data; the easiest to misread, so check each one")),
     "more_inputs": ("高级参数 · 其余 {n} 项", "More inputs · {n} more"),
     "more_defaults": ("，其中 ◇ 默认假设 {d} 项", ", {d} of them ◇ default assumptions"),
     "refill": ("↻ 按代码重新补全", "↻ Fill again"),
@@ -171,17 +171,17 @@ S = {
     "g_price": (("价格与股本", "公开数据，带来源与时间"), ("Price and shares", "Public data, with source and time")),
     "g_val": (("估值", "用哪种倍数、多少倍来估目标日的公司价值"), ("Valuation", "Which multiple, and how high, values the company at the target date")),
     "g_extra": (("同类篮子、申报范围与附加项", "可选；同类篮子用来拆分近期涨跌，漂移率和波动率只用于 ⑦ 数据页里的旧版概率参考"),
-                ("Peers, filing window and extras", "Optional; the peer basket splits the recent move, drift and volatility only feed the older model reference on ⑦ Data")),
+                ("Peers, filing window and extras", "Optional. The peer basket splits the recent move; drift and volatility only feed the older model reference on ⑦ Data")),
     "you_changed": ("你修改了这一项 · 原值 {v}", "you changed this · was {v}"),
     "method": ("估值方法", "Valuation method"), "method_help": ("假设：目标日期用哪种倍数估值。", "Assumption: which multiple values the company at the target date."),
     "m_ps": ("市销率 P/S", "Price-to-sales (P/S)"), "m_pe": ("市盈率 P/E", "Price-to-earnings (P/E)"),
-    "share_mode": ("目标期股份数怎么定", "Target-date share count"),
+    "share_mode": ("目标期股份数怎么定", "Share count at the target date"),
     "share_mode_help": ("大多数人无法直接估计几年后的股数。默认按 SEC 披露的近年趋势推算（已排除拆股）；也可以选择不变、自定义年变化率，或直接填目标股数。",
-                        "Few people can estimate a future share count. The default extends the recent SEC-reported trend (splits excluded); you can also keep it flat, set a yearly %, or enter a count."),
+                        "Few people can estimate a future share count. The default extends the recent trend in SEC filings (splits excluded); you can also keep it flat, set a yearly %, or enter a count."),
     "sm_trend": ("按近年趋势", "Recent trend"), "sm_flat": ("保持不变", "Flat"), "sm_rate": ("自定义年变化率", "Custom yearly %"), "sm_absolute": ("直接填股数", "Enter a count"),
-    "shares_result": ("目标期股份数 ≈ {n} 股（当前 {c} × (1 {sign} {r}%)^{y} 年）", "Target-date shares ≈ {n} (current {c} × (1 {sign} {r}%)^{y} years)"),
-    "shares_need_current": ("需要当前股份数才能推算目标期股份数。", "Current shares are needed to work out the target-date count."),
-    "flat_note": ("每年变化 0%：目标期股份数等于当前股份数。", "0% a year: target-date shares equal current shares."),
+    "shares_result": ("目标期股份数 ≈ {n} 股（当前 {c} × (1 {sign} {r}%)^{y} 年）", "Shares at the target date ≈ {n} (current {c} × (1 {sign} {r}%)^{y} years)"),
+    "shares_need_current": ("需要当前股份数才能推算目标期股份数。", "Current shares are needed to work out the count at the target date."),
+    "flat_note": ("每年变化 0%：目标期股份数等于当前股份数。", "0% a year: the share count at the target date equals the current count."),
     "prob_note": ("漂移率和波动率只用于 ⑦ 数据页里的旧版概率参考，不影响概率区间。", "Drift and volatility only feed the older model reference on ⑦ Data; the headline probability does not use them."),
     "checks": ("检查结果 · 核心字段缺失或无效时不能确认", "Checks · inputs cannot be confirmed while core fields are missing or invalid"),
     "checks_ok": ("核心字段齐全，没有无效输入。", "Core fields are complete; no invalid input."),
@@ -192,7 +192,7 @@ S = {
     "unconfirmed": ("尚未确认。请核对输入，尤其是标 ◇ 的默认假设，然后按 ARM。", "Not confirmed yet. Check the inputs, especially defaults marked ◇, then press ARM."),
     "invalid_confirm": ("输入无效或缺少核心字段，未确认。", "Inputs are invalid or incomplete; not confirmed."),
     "run_failed": ("运行失败：", "Run failed: "),
-    "run_kept": ("输入和确认都保留着，重试不需要重新填写。", "Your inputs and confirmation are kept; retrying needs no re-entry."),
+    "run_kept": ("输入和确认都保留着，重试不需要重新填写。", "Your inputs and confirmation are kept; you can retry without entering them again."),
     "hidden": ("已有报告对应修改前的输入或数据来源，已隐藏。请重新确认并运行。旧报告仍在 HIST 里。",
                "The previous report belongs to older inputs or another data source and is hidden. Confirm and build again; the old report stays in HIST."),
     "open_report": ("▶ 打开当前报告", "▶ Open the current report"),
@@ -237,7 +237,7 @@ S = {
     "prob_none": ("数据不足，无法计算概率", "Not enough data to compute a probability"),
     "target": ("目标价", "Target"), "now_price": ("现价", "Now"),
     "r_layers": ("数据分层", "Evidence by layer"), "r_analysis": ("交叉验证", "Cross-check"),
-    "r_agree": ("一致的信号", "Signals that agree"), "r_diverge": ("关键分歧", "Key divergences"), "r_against": ("对观点不利的信号", "Signals against the claim"),
+    "r_agree": ("一致的信号", "Signals that agree"), "r_diverge": ("关键分歧", "Where the checks disagree"), "r_against": ("对观点不利的信号", "Signals against the claim"),
     "r_agree_none": ("没有两项检查明显指向同一方向，请逐层查看。", "No two checks point clearly the same way; read the layers one by one."),
     "r_notes": ("说明", "Notes"),
     "mkt_how": ("拆分口径：每天的涨跌按对数收益分成大盘、同类和个股三部分。顶部 20 天合计时，三部分的对数和按同一比例换算成简单收益，所以三部分相加等于总涨跌。"
@@ -269,7 +269,7 @@ S = {
     "cat_tilt_how": ("事件怎样进入主数字：Claude 给每件事一个方向（利好或利空）和强度（1 到 3），不给概率。代码按固定规则换算：点数 = 方向 × 强度 × 1 个百分点 × 0.5^(天数/30)，"
                      "事情还没结束且不晚于截止日的再乘 1.5；同一个催化剂只取点数最大的一件事，再取其中最大的 5 件，合计不超过 ±5 个百分点，也不超过指数到 0% 或 100% 距离的一半。超过 120 天的事不计。"
                      "这一部分没有回测：没有可以重放的历史新闻库。回测对照的是调整前的指数。",
-                     "How events enter the main number: Claude gives each event a direction (up or down) and a strength (1 to 3), never a probability. Code converts by a fixed rule: "
+                     "How events enter the main number: Claude gives each event a direction (up or down) and a strength (1 to 3). It gives no probability. Code converts by a fixed rule: "
                      "points = direction × strength × 1 point × 0.5^(days/30), times 1.5 when the story is still open and not dated after the deadline; one catalyst counts once, by its largest event, and only the 5 largest count, "
                      "their sum is at most ±5 points and never more than half of the way from the index to 0% or 100%. Events older than 120 days are left out. "
                      "This part has no backtest: there is no archive of past news to replay. The backtest line refers to the index before events."),
@@ -280,7 +280,7 @@ S = {
     "cat_up_none_nodate": ("截止日前没有已知日期：暂未取得下一次财报日期（Yahoo 日历还没列出，不代表这段时间没有财报），档案里也没有带时间的催化剂。",
                            "No known dates before the deadline: the next earnings date is not available yet (the Yahoo calendar does not list it; that does not mean there are no earnings in this time), and no catalyst in the register is dated."),
     "cat_use": ("→ 情景", "→ scenario"),
-    "cat_use_help": ("把这个日期和期权定价的幅度填进下方情景推演。", "Fills this date and the option-priced move into the scenario below."),
+    "cat_use_help": ("把这个日期和期权定价的幅度填进下方情景推演。", "Fills this date and the move that options price into the scenario below."),
     "cat_used": ("已填入下方情景推演：{name}，{day}。", "Filled into the scenario below: {name}, {day}."),
     "cat_reg": ("档案 · 已确认的催化剂", "Register · confirmed catalysts"),
     "cat_alert": ("代码发现的重大事件：{day} {what}（8-K 第 5.02 项，{n} 条相关标题{move}）。档案{reg}，尚未收录。按下面的「更新事件」。",
@@ -353,13 +353,13 @@ S = {
     "sc_break": ("要让概率达到 50%，你需要相信事件成功的可能性至少是 **{p}**。", "For a 50% chance you would need to believe the event succeeds at least **{p}** of the time."),
     "sc_break_zero": ("即使事件失败，概率也已超过 50%。", "Even if the event fails the chance is already above 50%."),
     "sc_break_none": ("即使事件一定成功，按这个幅度概率也只有 **{p}**，到不了 50%。", "Even if the event certainly succeeds, this size gives only **{p}**, short of 50%."),
-    "sc_implied": ("按你填的涨跌幅，现在的期权价格相当于市场认为成功的可能性{p}。你填的是 {u}。", "With your move sizes, today's option prices amount to the market giving the event {p}. You entered {u}."),
+    "sc_implied": ("按你填的涨跌幅，现在的期权价格相当于市场认为成功的可能性{p}。你填的是 {u}。", "With your move sizes, today's option prices put the chance of success at {p}. You entered {u}."),
     "sc_note": ("算法：普通波动之外，在事件日期加一次跳动。「到期站上」是精确解；「期间触及」把事件当天的价格近似为今天的价格。用的是无风险利率作漂移，与期权方法一致。",
                 "Method: ordinary volatility plus one jump on the event date. Exact for “on the date”; for “touch” the price on the event day is approximated by today's. The drift is the risk-free rate, as in the option method."),
     "sc_need": ("这份报告缺少现价或波动率，无法推演情景。", "This report lacks a current price or volatility, so no scenario can be computed."),
     # levels and methods
     "lv_title": ("不同价位的概率", "Probability by price level"),
-    "lv_note": ("曲线用期权隐含波动率（无期权时用历史波动率）按价位逐个计算。", "Each level uses the option-implied volatility at that strike (historical volatility when there are no options)."),
+    "lv_note": ("曲线用期权隐含波动率（无期权时用历史波动率）按价位逐个计算。", "Each level uses the volatility that options imply at that strike (historical volatility when there are no options)."),
     "lv_end": ("到期时 ≥ 该价", "On the date ≥ level"), "lv_touch": ("期间曾触及", "Touched before"),
     "lv_level": ("价位", "Level"), "lv_prob": ("概率", "Probability"),
     "m_title": ("四种方法", "The four methods"),
@@ -396,7 +396,7 @@ S = {
     "sens_note": ("行是估值倍数，列是时间（年）。基数：{b}。对比已披露增速 {h}：✔ 不高于，◐ 高出不超过 5 个百分点，✖ 高出更多。加粗为你的假设。",
                   "Rows are multiples, columns are horizons (years). Base: {b}. Compared with reported growth {h}: ✔ at or below, ◐ up to 5 pp above, ✖ more. Bold marks your assumption."),
     "sens_offset": ("列是从参考价日（{ref}）算起的年数；增速从基期财年末算起，所以每一列都多算 {y} 年（例如“{h} 年”一列按 {t} 年算）。各列都沿用观点期限下的目标期股份数。",
-                    "Columns count years from the reference date ({ref}); the growth runs from the base fiscal year end, so each column adds {y} years (the “{h} y” column uses {t} years). Every column keeps the target-date share count of the claim's horizon."),
+                    "Columns count years from the reference date ({ref}); the growth runs from the base fiscal year end, so each column adds {y} years (the “{h} y” column uses {t} years). Every column keeps the share count assumed for the claim's own target date."),
     "sens_none": ("没有可用的基期数值，无法计算敏感性。", "No base value available, so no sensitivity table."),
     "verdict_kinds": ("结论的四种结果", "The four verdicts"),
     "verdict_kinds_body": (
@@ -442,7 +442,7 @@ FIELD_META = {
     "reference_price_date": ("参考价日期", "Reference date", "YYYY-MM-DD", "参考价对应的交易日。", "Trading day of the reference price."),
     "reference_price_source": ("参考价来源", "Reference source", "", "记录参考价从哪里来。", "Where the reference price came from."),
     "current_shares": ("当前股份数（可选）", "Current shares (optional)", "95000000", "参考值：最近一次披露的流通股数。", "Reference value: latest reported shares."),
-    "target_assumed_shares": ("目标期股份数", "Target-date shares", "100000000", "假设：目标日期的总股数。只在选择「直接填股数」时使用。", "Assumption: total shares at the target date. Used only with “Enter a count”."),
+    "target_assumed_shares": ("目标期股份数", "Shares at the target date", "100000000", "假设：目标日期的总股数。只在选择「直接填股数」时使用。", "Assumption: total shares at the target date. Used only with “Enter a count”."),
     "share_rate_pct": ("股份数年变化（%）", "Yearly share change (%)", "1.0", "假设：每年股数增减的百分比。正数是增发稀释，负数是回购。默认取近年趋势。",
                        "Assumption: yearly % change in share count. Positive = dilution, negative = buybacks. Default: recent trend."),
     "valuation_multiple": ("估值倍数", "Valuation multiple", "25", "假设：目标日期的 P/S 或 P/E。默认等于当前倍数。", "Assumption: P/S or P/E at the target date. Default: today's multiple."),
@@ -454,7 +454,7 @@ FIELD_META = {
     "probability_volatility": ("年化波动率 σ（可选）", "Yearly volatility σ (optional)", "", "留空时使用历史波动率。", "Empty uses historical volatility."),
     "peer_tickers": ("同类篮子（可选）", "Peer basket (optional)", "ASTS, IONQ",
                      "用来把近期涨跌拆成大盘、同类和个股三部分。默认取 Yahoo 的相似股票；与本股日相关系数低于 0.3 的不放进篮子。最多 8 只，用逗号分开。",
-                     "Splits the recent move into market, peers and own. Defaults to Yahoo's similar stocks; stocks whose daily correlation with this one is below 0.3 are left out. Up to 8, comma-separated."),
+                     "Splits the recent move into market, peers and own. Defaults to Yahoo's similar stocks; stocks whose daily correlation with this one is below 0.3 are left out. Up to 8, separated by commas."),
     "price_condition": ("怎样算实现", "What counts as coming true", "", "", ""),
 }
 TEXT_FIELDS = [n for n in FIELD_META if n != "price_condition"]
@@ -486,7 +486,7 @@ CALC = {
     "annualized_price_return": ("所需年化收益", "Required yearly return"),
     "target_market_cap": ("目标市值", "Target market cap"),
     "implied_share_count_change": ("股份数变化", "Share count change"),
-    "target_assumed_shares": ("目标期股份数（推算）", "Target-date shares (derived)"),
+    "target_assumed_shares": ("目标期股份数（推算）", "Shares at the target date (derived)"),
     "required_annual_revenue": ("所需年营收", "Required annual revenue"),
     "required_annual_net_income": ("所需年净利润", "Required annual net income"),
     "required_metric_cagr": ("所需指标年增速（从基期算起）", "Required metric growth (from the base period)"),
@@ -2018,7 +2018,7 @@ INPUT_NAMES = {
     "years_from_period_end_to_target": ("财年末到目标日的年数", "years from fiscal year end"), "current_multiple": ("当前倍数", "current multiple"),
     "assumed_multiple": ("假设倍数", "assumed multiple"), "assumed_over_current": ("假设 ÷ 当前", "assumed / current"),
     "current_market_cap": ("当前市值", "current market cap"), "reported_shares": ("已披露股数", "reported shares"), "reported_as_of": ("股数截至", "shares as of"),
-    "target_assumed_shares": ("目标期股数", "target-date shares"), "implied_annual_change": ("假设的年变化", "assumed yearly change"),
+    "target_assumed_shares": ("目标期股数", "shares at the target date"), "implied_annual_change": ("假设的年变化", "assumed yearly change"),
     "years_to_target": ("到目标日的年数", "years to target"), "reported_annual_change": ("已披露年变化", "reported yearly change"),
     "reported_window": ("已披露区间", "reported window"), "last_close": ("最近收盘", "last close"), "required_annual_revenue": ("所需年营收", "required revenue"),
     "required_annual_net_income": ("所需年净利润", "required net income"), "latest_net_income": ("最近年度净利润", "latest net income"),
@@ -2348,7 +2348,7 @@ def tab_raw(result: CaseResult, key_suffix: str) -> None:
             st.altair_chart(finish(chart.properties(height=240)), width="stretch")
             if required is not None and float(required) / unit_div > 5 * peak:
                 st.caption(f"观点所需 {fmt_amount(required, "USD")}，超过图中最大值 5 倍，未画参考线。" if zh()
-                           else f"The claim needs {fmt_amount(required, "USD")}, more than 5x the chart's maximum; no line drawn.")
+                           else f"The claim needs {fmt_amount(required, "USD")}, more than 5x the chart's maximum, so no line is drawn.")
         rows = []
         for kzh, ken, pts, unit in (("营收", "Revenue", facts.revenue, "USD"), ("净利润", "Net income", facts.net_income, "USD"),
                                     ("股份数", "Shares", facts.shares_outstanding, "shares")):

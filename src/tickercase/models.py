@@ -546,6 +546,8 @@ class OptionsSnapshot(_Sourced):
     total_call_oi: int = 0
     calls: list[OptionQuote] = Field(default_factory=list)
     term: list[TermPoint] = Field(default_factory=list)  # ATM IV by expiry, for event-move estimates
+    # since v0.27.0: the count of the listed security in the same quote; a foreign issuer's ordinary shares are restated with it
+    listed_shares: Optional[DecimalStr] = None
 
 
 class BaseRate(BaseModel):

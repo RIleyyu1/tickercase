@@ -42,6 +42,16 @@ TickerCase is a stock-only take on [komako-workshop/digital-oracle](https://gith
 
 The range is [min, max] of the usable methods; the tier follows the middle estimate (<5% lottery, 5–20% unlikely, 20–50% possible, >50% likely). Where methods disagree, the page says which is higher and what each measures. Context layers: insider Form 4 transactions split by code (only P purchases and S sales are trades by choice; grants, exercises and tax withholding are not selling), Polymarket contracts on the ticker, CNN Fear & Greed, S&P 500 and Nasdaq-100 returns over the same length. The page shows each data step as it runs and which ones failed. A live RKLB run fetches all eleven steps in about 12 seconds.
 
+## Companies that file from abroad (v0.27.0)
+
+A claim about NBIS, ARM, TSM or BABA now gets an answer. These companies file the annual report 20-F or 40-F with the SEC, and the product used to read only the 10-K and 10-Q.
+
+- **Annual reports 20-F and 40-F**: their yearly figures are read, in the `us-gaap` or the `ifrs-full` taxonomy, and 6-K and 20-F appear in the filing list. The next annual report is the recheck condition for a company that files once a year.
+- **Share count**: when the cover page gives none, the count on the balance sheet is used, and a count older than 550 days is refused. A cover page count that breaks from the company's own history is replaced by the balance sheet count.
+- **Depositary shares**: when one listed share stands for several ordinary shares, the figures per share are restated with the count of listed shares from the market source (`OptionsSnapshot.listed_shares`).
+- **Still without an answer**: a company that reports in another currency than the US dollar (ASML, SPOT), a company with no usable share count in the SEC data (SHOP), and a company that has filed no financial report yet. The page says which input is missing.
+- **Tests**: `tests/test_foreign_issuers.py`; the offline suite holds 459 tests.
+
 ## Said as a person would say it (v0.26.0)
 
 The words of the one path were rewritten in both languages, and every card now opens with one everyday sentence.

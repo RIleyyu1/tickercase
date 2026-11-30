@@ -27,3 +27,8 @@ data/*
 .idea/
 .DS_Store
 .streamlit/secrets.toml
+
+# Milestone Check 2 video: captures, frames and renders (the script and the builder are kept)
+film/milestone2/assets/
+film/milestone2/frames/
+film/milestone2/out/

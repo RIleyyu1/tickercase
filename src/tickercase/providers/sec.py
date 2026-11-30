@@ -37,7 +37,10 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 SUBMISSIONS_FILE_URL = "https://data.sec.gov/submissions/{name}"
 ARCHIVE_BASE = "https://www.sec.gov/Archives/edgar/data"
 
-DEFAULT_FORMS = ("10-K", "10-Q", "8-K")
+# a foreign private issuer files its annual report on 20-F or 40-F and its current reports on 6-K (since v0.27.0)
+DEFAULT_FORMS = ("10-K", "10-Q", "8-K", "20-F", "40-F", "6-K")
+# kept first when the list is cut to max_records: a company with many 6-K or 8-K filings still shows its last reports
+PERIODIC_REPORT_FORMS = frozenset({"10-K", "10-K/A", "10-Q", "10-Q/A", "20-F", "20-F/A", "40-F", "40-F/A"})
 ACCESSION_RE = re.compile(r"^\d{10}-\d{2}-\d{6}$")
 RECENT_COLUMNS = ("accessionNumber", "filingDate", "reportDate", "form", "primaryDocument", "primaryDocDescription")
 OPTIONAL_COLUMNS = ("items",)  # 8-K item numbers; older recordings and fixtures may lack the column
@@ -244,7 +247,13 @@ class SecFilingProvider(Provider):
         records.sort(key=lambda r: (r.filing_date, r.accession_number), reverse=True)
         if len(records) > query.max_records:
             warnings.append(f"showing the {query.max_records} most recent of {len(records)} matching filings")
-            records = records[: query.max_records]
+            periodic = [r for r in records if r.form_type in PERIODIC_REPORT_FORMS][: query.max_records]
+            kept = {r.accession_number for r in periodic}
+            rest = [r for r in records if r.accession_number not in kept][: query.max_records - len(periodic)]
+            older = len(kept - {r.accession_number for r in records[: query.max_records]})
+            if older:
+                warnings.append(f"{older} older periodic report(s) are kept in place of other filings, so the last annual and quarterly reports stay in the list")
+            records = sorted(periodic + rest, key=lambda r: (r.filing_date, r.accession_number), reverse=True)
 
         if not records:
             hint = ""

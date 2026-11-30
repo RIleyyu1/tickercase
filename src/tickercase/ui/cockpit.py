@@ -864,7 +864,7 @@ def fnd_unit(result: CaseResult, zh: bool, label: str, more: str = "") -> str:
 
 
 NARR_ORDER = ("logic_chain", "resonance", "divergences", "conclusion", "upside", "downside")
-NARR_TITLES = {"logic_chain": ("核心逻辑链", "Core logic"), "resonance": ("共振信号", "Signals that agree"), "divergences": ("关键分歧", "Key divergences"),
+NARR_TITLES = {"logic_chain": ("核心逻辑链", "Core logic"), "resonance": ("共振信号", "Signals that agree"), "divergences": ("关键分歧", "Where the checks disagree"),
                "conclusion": ("结论", "Conclusion"), "upside": ("上行风险", "Upside risks"), "downside": ("下行风险", "Downside risks")}
 
 
@@ -954,7 +954,7 @@ FEEDS_INFO = [
     ("CH-02 PRC", ("价格历史", "Price history"), "YAHOO", ("历史波动率、本股过去每个窗口的涨幅、K 线", "historical volatility, past windows of this stock, K-line"), ("每日", "daily"), "M1 · M2 · M4 · FND"),
     ("CH-03 TNX", ("10 年期美债", "10-year Treasury"), "YAHOO · ^TNX", ("无风险利率，期权与模型的折现基准", "risk-free rate for options and the model"), ("每日", "daily"), "M1 · M2"),
     ("CH-04 FIN", ("财报事实", "Reported facts"), "SEC · XBRL", ("营收、净利润、股份数，算出目标需要的业绩", "revenue, net income and shares behind the target"), ("每季", "quarterly"), "M3 · FND"),
-    ("CH-05 PEER", ("同规模公司", "Peer companies"), "SEC · FRAMES", ("同规模公司过去达到所需增速的比例", "how often similar-size companies reached the growth"), ("每年", "yearly"), "M3"),
+    ("CH-05 PEER", ("同规模公司", "Peer companies"), "SEC · FRAMES", ("同规模公司过去达到所需增速的比例", "how often companies of similar size reached the growth"), ("每年", "yearly"), "M3"),
     ("CH-06 INS", ("内部人交易", "Insider trades"), "SEC · FORM 4", ("过去 12 个月公开市场的买入与卖出", "open-market buying and selling over 12 months"), ("每日", "daily"), "SIG"),
     ("CH-07 PMKT", ("预测市场", "Prediction market"), "POLYMARKET", ("相关短期价格合约的概率，仅作参考", "related short-term price contracts, context only"), ("实时", "live"), "SIG"),
     ("CH-08 SENT", ("市场情绪", "Market mood"), "CNN · FEAR & GREED", ("整体市场环境，不进入概率计算", "market environment, not used in the probability"), ("每日", "daily"), "SIG"),
@@ -969,7 +969,7 @@ FEEDS_INFO = [
 METHODS_INFO = [
     ("M1", "TYPE-OPT", ("期权隐含", "Option-implied"), ("用期权链的隐含波动率，算期间触及和到期收在目标价以上的概率。", "Uses the option chain's implied volatility for touch and close-above odds."), ["OPT", "TNX", "PRC"]),
     ("M2", "TYPE-VOL", ("历史波动率模型", "Historical-volatility model"), ("用过去的实际波动幅度做同样的计算，与 M1 对照。", "The same calculation with past realised volatility, to compare with M1."), ["PRC", "TNX"]),
-    ("M3", "TYPE-PEER", ("同规模公司基准率", "Peer base rate"), ("同规模公司里，有多少达到了目标所需的业绩增速；触及型观点只作参考。", "How many similar-size companies reached the growth the target needs; context for touch claims."), ["FIN", "PEER"]),
+    ("M3", "TYPE-PEER", ("同规模公司基准率", "Peer base rate"), ("同规模公司里，有多少达到了目标所需的业绩增速；触及型观点只作参考。", "How many companies of similar size reached the growth the target needs; context for touch claims."), ["FIN", "PEER"]),
     ("M4", "TYPE-HIST", ("本股历史", "This stock's history"), ("这只股票过去每个同样长度的窗口，有多少次涨到过这个幅度。", "How often this stock rose this much in past windows of the same length."), ["PRC"]),
 ]
 

@@ -73,7 +73,7 @@ from .providers.market import CHART_URL, MONTHLY_URL, YahooChartProvider, monthl
 from .providers.news import NewsProvider, company_query_name
 from .providers.options import YahooOptionsProvider
 from .providers.sec import SecFilingProvider, SecFilingQuery
-from .providers.sec_facts import SecCompanyFactsProvider
+from .providers.sec_facts import SecCompanyFactsProvider, in_listed_shares, is_foreign_issuer
 from .providers.sec_frames import SecFramesBaseRateProvider
 from .providers.sentiment import FearGreedProvider, PolymarketProvider
 from .providers.yahoo_auth import BROWSER_UA, YahooAuthedClient
@@ -397,6 +397,23 @@ def request_filings_and_reported_facts(confirmed_claim: ConfirmedClaim, sources:
     return out
 
 
+def restate_in_listed_shares(facts: Optional[ReportedFacts], options, open_options: Callable[[], JsonFetcher], ticker: str) -> Optional[ReportedFacts]:
+    """The reported facts with a foreign issuer's share counts in units of the US listing (sec_facts.in_listed_shares).
+
+    The listed count is the one in the option chain's quote when the chain was fetched, or one more request to the same
+    source. A domestic filer costs no request. When the quote source does not answer, a note says the check was not made.
+    """
+    if facts is None or not facts.shares_outstanding or not is_foreign_issuer(facts):
+        return facts
+    listed = options.listed_shares if options is not None else None
+    if listed is None:
+        try:
+            listed = YahooOptionsProvider(open_options()).listed_shares(ticker)
+        except Exception:  # the note of in_listed_shares says the check was not made; the reported count stays
+            listed = None
+    return in_listed_shares(facts, listed, "Yahoo Finance")
+
+
 def request_peer_base_rate(sources: SourceGateway, guard: SourceGuard, *, metric: str, base_value: Decimal, required_cagr: Decimal,
                            end_year: int, years: int, exclude_cik: int) -> Optional[BaseRate]:
     """A follow-up request of C.2.1: the peer sample of the fundamentals base rate, asked for once A3 has the required growth."""
@@ -603,6 +620,9 @@ def acquire_dated_evidence(
         guard = SourceGuard(data_mode_setting, progress)                                                    # A2.5
         filing_records = a21(guard)
         market_records = a22(guard)
+    # both lanes are back: a foreign issuer's ordinary shares are restated in units of the US listing (v0.27.0)
+    filing_records.reported_facts = restate_in_listed_shares(
+        filing_records.reported_facts, market_records.options, lambda: sources("options"), confirmed_claim.values.ticker)
     sources.lane(3)
     with timing.span("C.2.3", "A2.3 Request Context Signals"):
         context_records = request_context_signals(confirmed_claim, sources, guard,                             # A2.3

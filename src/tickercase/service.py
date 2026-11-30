@@ -93,7 +93,7 @@ CLAIM_TEXT_PREFIX = "claim_text:"
 from .acquisition import (  # A2 Acquire Dated Evidence (C.2)
     BENCHMARKS, FACTS_PROVIDER_ID, MARKET_PROVIDER_ID, OPTIONS_PROVIDER_ID, SEC_PROVIDER_ID, SOURCES,
     acquire_dated_evidence, build_fetcher, company_name, fetch_benchmarks, fetch_price_base_rate, isolate, mode_enum, mode_of,
-    request_peer_base_rate,
+    request_peer_base_rate, restate_in_listed_shares,
     AcquiredEvidence, ContextRecords, EvidenceSet, FilingRecords, MarketRecords, SourceGateway, SourceGuard,
     request_context_signals, request_filings_and_reported_facts, request_market_and_option_data,
 )
@@ -631,7 +631,9 @@ class CaseService:
         facts = None
         if sec_fetcher is not None:
             facts = self._guard(FACTS_PROVIDER_ID, mode, errors, lambda: SecCompanyFactsProvider(sec_fetcher).fetch_facts(symbol))
-        market = self._guard(MARKET_PROVIDER_ID, mode, errors, lambda: YahooChartProvider(self._fetcher(mode, "market")).fetch_history(symbol))
+            # a foreign issuer's ordinary shares in units of the US listing, as the evaluation will count them (v0.27.0)
+            facts = restate_in_listed_shares(facts, None, lambda: self._fetcher(mode, "options"), symbol)
+        market =self._guard(MARKET_PROVIDER_ID, mode, errors, lambda: YahooChartProvider(self._fetcher(mode, "market")).fetch_history(symbol))
 
         snap = ReferenceSnapshot(ticker=symbol, provider_errors=errors, company_name=facts.company_name if facts else None)
         if market is not None:
@@ -718,6 +720,29 @@ _NOTE_ZH = [
     (re.compile(r"no annual revenue found under (.+)"), "在 {0} 下没有找到年度营收"),
     (re.compile(r"no annual net income found under (.+)"), "在 {0} 下没有找到年度净利润"),
     (re.compile(r"no cover-page shares outstanding \(dei:EntityCommonStockSharesOutstanding\) found"), "没有找到封面上的流通股数（dei:EntityCommonStockSharesOutstanding）"),
+    # since v0.27.0: foreign issuers (20-F, 40-F)
+    (re.compile(r"annual revenue is reported in (.+) and not in USD; no currency conversion is applied, so it is not used"),
+     "年度营收按 {0} 披露，没有美元数；这里不做汇率换算，所以没有使用"),
+    (re.compile(r"annual net income is reported in (.+) and not in USD; no currency conversion is applied, so it is not used"),
+     "年度净利润按 {0} 披露，没有美元数；这里不做汇率换算，所以没有使用"),
+    (re.compile(r"no cover-page share count; shares outstanding are the balance-sheet count \((.+)\)"),
+     "封面上没有股份数，流通股数取自资产负债表（{0}）"),
+    (re.compile(r"the only share count is the balance-sheet count as of (\S+) \((.+)\), too old to use"),
+     "唯一的股份数是 {0} 资产负债表上的数（{1}），太旧，没有使用"),
+    (re.compile(r"the cover-page share count for (\S+) \((\S+)\) is far from the balance-sheet count of the same day \((\S+)\); "
+                r"the balance-sheet count is used"),
+     "{0} 封面上的股份数（{1}）和同一天资产负债表上的股份数（{2}）相差很大；按此前各年的封面数判断，使用资产负债表上的数"),
+    (re.compile(r"the cover-page share count for (\S+) \((\S+)\) is far from the balance-sheet count of the same day \((\S+)\); "
+                r"the cover-page count is used"),
+     "{0} 封面上的股份数（{1}）和同一天资产负债表上的股份数（{2}）相差很大；这里使用封面上的数，请核对"),
+    (re.compile(r"this company files as a foreign issuer \(20-F or 40-F\): the share count is in ordinary shares, and it could not be checked "
+                r"whether the US listing is a depositary receipt for several shares"),
+     "这家公司按外国发行人申报（20-F 或 40-F）：股份数是普通股数；这次没能核对美股是不是一份代表多股的存托凭证（ADR）"),
+    (re.compile(r"the US listing is a depositary receipt: (.+) counts (\S+) listed shares against (\S+) ordinary shares "
+                r"as of (\S+) \((\S+) ordinary shares each\); the share counts are divided by that ratio"),
+     "美股是存托凭证（ADR）：{0} 记的上市股数是 {1}，{3} 披露的普通股数是 {2}（每份代表 {4} 股普通股）；股份数已按这个比例折算"),
+    (re.compile(r"(\d+) older periodic report\(s\) are kept in place of other filings, so the last annual and quarterly reports stay in the list"),
+     "保留了 {0} 份较早的定期报告（替换其他申报），这样最近的年报和季报仍在列表里"),
     (re.compile(r"no (.+) filings found in the parsed range of the SEC response\.(?: Other form types present: (.+)\.)? "
                 r"This is a retrieval result for this window, not proof that no such filing exists\."),
      "在 SEC 返回的范围里没有找到 {0} 申报。{1}这只是本次检索窗口的结果，不能证明这类申报不存在。"),

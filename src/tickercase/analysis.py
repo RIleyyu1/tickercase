@@ -24,7 +24,9 @@ E3 share count     implied annual share change (target shares vs reported shares
                    supporting: implied >= reported - 1 pp; neutral: >= reported - 3 pp;
                    contrary: assumes a faster reduction than that.
 E4 profitability   context only.
-E5 freshness       latest 10-K/10-Q older than 135 days -> missing.
+E5 freshness       latest 10-K/10-Q older than 135 days -> missing. A foreign issuer's
+                   20-F/40-F counts as its periodic report; its 6-K interim results are not read,
+                   so the check is missing for most of the year and the recheck is R4F, not R4.
 E6 price history   context only.
 
 Verdict
@@ -76,7 +78,9 @@ FRESHNESS_DAYS = 135
 NEXT_REPORT_DAYS = 91
 INPUT_MISMATCH = Decimal("0.05")
 PRICE_MISMATCH = Decimal("0.10")
-PERIODIC_FORMS = {"10-K", "10-K/A", "10-Q", "10-Q/A"}
+FOREIGN_ANNUAL_FORMS = {"20-F", "20-F/A", "40-F", "40-F/A"}  # a foreign issuer's annual report; its interim results come on 6-K, which is not read
+PERIODIC_FORMS = {"10-K", "10-K/A", "10-Q", "10-Q/A"} | FOREIGN_ANNUAL_FORMS
+NEXT_ANNUAL_REPORT_DAYS = 365
 SENSITIVITY_MULTIPLES = (Decimal("0.5"), Decimal("0.75"), Decimal("1"), Decimal("1.25"), Decimal("1.5"), Decimal("2"))
 
 STANCE_ZH = {"supporting": "支持", "contrary": "反对", "missing": "缺失", "neutral": "背景"}
@@ -234,6 +238,7 @@ class _Checks:
         self.implied_share_rate: Optional[Decimal] = None
         self.latest_shares: Optional[MetricPoint] = None
         self.latest_periodic_filed: Optional[date] = None
+        self.annual_only = False  # the latest periodic report is a 20-F or 40-F
 
     def usd_ok(self) -> bool:
         return self.claim.currency == "USD"
@@ -284,7 +289,7 @@ class _Checks:
         measured["required_cagr_from_reported"] = _s(self.req_cagr)
         start = _history_start(self.series)
         if start is None or start.value <= 0:
-            why = Bilingual("fewer than two annual periods about 1.5–3 years apart", "缺少相隔约 1.5–3 年的两个年度数据") if start is None \
+            why = Bilingual("fewer than two annual periods about 1.5 to 3 years apart", "缺少相隔约 1.5–3 年的两个年度数据") if start is None \
                 else Bilingual("the earlier reported value is not positive", "较早的披露值不为正")
             return missing(f"required {m.en} CAGR is {_pct(self.req_cagr)}; reported growth could not be computed ({why.en})",
                            f"所需{m.zh}年增速为 {_pct(self.req_cagr)}；无法计算已披露增速（{why.zh}）",
@@ -394,7 +399,7 @@ class _Checks:
         trend = share_trend(series)
         if trend is None:
             return _item("E3", "share_count", "missing", title, Bilingual(
-                f"implied share change is {_pct(self.implied_share_rate)} per year; no earlier share count about 1.5–3 years back "
+                f"implied share change is {_pct(self.implied_share_rate)} per year; no earlier share count about 1.5 to 3 years back "
                 "(after any stock split) to compare",
                 f"隐含股份年变化为 {_pct(self.implied_share_rate)}；缺少约 1.5–3 年前（拆股之后）的股份数用于比较"),
                 rule, measured=measured, sources=sources, as_of=latest.filed)
@@ -431,13 +436,14 @@ class _Checks:
 
     def freshness(self) -> EvidenceItem:
         title = Bilingual("Freshness of reported data", "已披露数据的新旧")
-        rule = Bilingual(f"missing if the latest 10-K/10-Q is older than {FRESHNESS_DAYS} days",
-                         f"最近一份 10-K/10-Q 超过 {FRESHNESS_DAYS} 天视为缺失")
+        rule = Bilingual(f"missing if the latest 10-K/10-Q (20-F/40-F for a foreign issuer) is older than {FRESHNESS_DAYS} days",
+                         f"最近一份 10-K/10-Q（外国发行人为 20-F/40-F）超过 {FRESHNESS_DAYS} 天视为缺失")
         periodic = [r for r in self.filings if r.form_type in PERIODIC_FORMS]
         source: Optional[SourceRef] = None
         if periodic:
             latest = max(periodic, key=lambda r: r.filing_date)
             filed = latest.filing_date
+            self.annual_only = latest.form_type in FOREIGN_ANNUAL_FORMS
             source = SourceRef(label=f"{latest.form_type} filed {filed}", url=latest.filing_index_url, filed=filed,
                                accession=latest.accession_number, data_mode=latest.data_mode)
         elif self.facts is not None and (self.series or self.facts.shares_outstanding):
@@ -450,9 +456,13 @@ class _Checks:
         measured = {"latest_periodic_filing": filed.isoformat(), "age_days": str(age)}
         sources = [source] if source else []
         if age > FRESHNESS_DAYS:
+            interim = Bilingual("", "")
+            if self.annual_only:  # true for most of the year: the half-year and quarterly results of such a company are on 6-K
+                interim = Bilingual(". This company files one annual report a year (20-F or 40-F); its interim results are filed on 6-K and are not read here",
+                                    "。这家公司一年只交一份年报（20-F 或 40-F），期中业绩在 6-K 里，这里没有读取")
             return _item("E5", "evidence_freshness", "missing", title, Bilingual(
-                f"latest periodic report was filed {age} days ago ({filed}); newer results may exist that this run did not see",
-                f"最近一份定期报告在 {age} 天前（{filed}）申报；可能已有更新的结果未被本次读取"),
+                f"latest periodic report was filed {age} days ago ({filed}); newer results may exist that this run did not see{interim.en}",
+                f"最近一份定期报告在 {age} 天前（{filed}）申报；可能已有更新的结果未被本次读取{interim.zh}"),
                 rule, measured=measured, sources=sources, as_of=filed)
         return _item("E5", "evidence_freshness", "neutral", title, Bilingual(
             f"latest periodic report filed {filed} ({age} days before this run)", f"最近一份定期报告申报于 {filed}（本次运行前 {age} 天）"),
@@ -613,8 +623,8 @@ def _rechecks(checks: _Checks, items: list[EvidenceItem]) -> list[RecheckConditi
             "R1",
             Bilingual(f"Next annual {m.en} is reported below {_amount(path)} ({_pct(checks.req_cagr)} above {_amount(latest.value)})",
                       f"下一个年度{m.zh}低于 {_amount_zh(path)}（比 {_amount_zh(latest.value)} 高 {_pct(checks.req_cagr)}）"),
-            Bilingual(f"10-K / XBRL company facts for the fiscal year after {latest.period_end}",
-                      f"{latest.period_end} 之后财年的 10-K / XBRL 财务数据"),
+            Bilingual(f"{latest.form.removesuffix('/A')} / XBRL company facts for the fiscal year after {latest.period_end}",
+                      f"{latest.period_end} 之后财年的 {latest.form.removesuffix('/A')} / XBRL 财务数据"),
             ["E1", "valuation_multiple", "horizon_years"],
             threshold=_s(path.quantize(Decimal(1))),
         ))
@@ -626,8 +636,11 @@ def _rechecks(checks: _Checks, items: list[EvidenceItem]) -> list[RecheckConditi
             "R2",
             Bilingual(f"Shares outstanding a year after {s.period_end} are above {_amount(path)} (the assumed {_pct(checks.implied_share_rate)} a year)",
                       f"{s.period_end} 一年后的股份数高于 {_amount_zh(path)}（假设每年 {_pct(checks.implied_share_rate)}）"),
-            Bilingual("cover page of the next 10-Q / 10-K (dei:EntityCommonStockSharesOutstanding); S-1/S-3/424B offerings",
-                      "下一份 10-Q / 10-K 封面的股份数；S-1/S-3/424B 增发文件"),
+            (Bilingual(f"the next annual report (20-F or 40-F), {s.concept}; F-1/F-3/424B offerings",
+                       f"下一份年报（20-F 或 40-F）里的股份数（{s.concept}）；F-1/F-3/424B 增发文件")
+             if s.form in FOREIGN_ANNUAL_FORMS or s.form.startswith("6-K") else
+             Bilingual("cover page of the next 10-Q / 10-K (dei:EntityCommonStockSharesOutstanding); S-1/S-3/424B offerings",
+                       "下一份 10-Q / 10-K 封面的股份数；S-1/S-3/424B 增发文件")),
             ["E3", "target_assumed_shares"], threshold=_s(path.quantize(Decimal(1))),
         ))
     if checks.current_multiple is not None:
@@ -641,7 +654,15 @@ def _rechecks(checks: _Checks, items: list[EvidenceItem]) -> list[RecheckConditi
                       f"股价 × 股份数 / 最近年度{m.zh}；当前 {checks.current_multiple:.2f}"),
             ["E2", "valuation_multiple"], threshold=_s(low.quantize(Decimal("0.01"))),
         ))
-    if checks.latest_periodic_filed is not None:
+    if checks.latest_periodic_filed is not None and checks.annual_only:
+        expected = checks.latest_periodic_filed + timedelta(days=NEXT_ANNUAL_REPORT_DAYS)
+        out.append(_recheck(
+            "R4F", Bilingual(f"Next annual report (20-F or 40-F) is filed with the SEC (around {expected}, a year after the last one); "
+                            "interim results come earlier on 6-K (the earnings date is on ④ Events)",
+                            f"下一份年报（20-F 或 40-F）向 SEC 申报（上一份的一年后，约 {expected}）；期中业绩会更早出现在 6-K 里（财报发布日见 ④ 事件）"),
+            Bilingual("SEC EDGAR filings for the ticker", "该代码在 SEC EDGAR 的申报"), ["E5"],
+        ))
+    elif checks.latest_periodic_filed is not None:
         expected = checks.latest_periodic_filed + timedelta(days=NEXT_REPORT_DAYS)
         out.append(_recheck(
             "R4", Bilingual(f"Next 10-Q or 10-K is filed with the SEC (around {expected}, estimated from the filing rhythm; the earnings date is on ④ Events)",
