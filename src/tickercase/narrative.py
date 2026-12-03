@@ -308,29 +308,41 @@ def _fact_numbers(fact: Fact) -> list[Decimal]:
     return values
 
 
-def _matches(value: Decimal, unit: str, candidates: list[Decimal], magnitudes: bool = False) -> bool:
+def written_decimals(raw: str) -> int:
+    """How many decimals the writer showed: 2 for "42.16B", 0 for "18%"."""
+    m = re.search(r"\d[\d,]*(?:\.(\d+))?", raw)
+    return len(m.group(1)) if m and m.group(1) else 0
+
+
+def _matches(value: Decimal, unit: str, candidates: list[Decimal], magnitudes: bool = False, decimals: Optional[int] = None) -> bool:
     """True when the written number fits one of the candidates. With magnitudes, a negative candidate also
-    matches its size written as a positive amount ("a net loss of 1.83亿" for net income -183,000,000)."""
+    matches its size written as a positive amount ("a net loss of 1.83亿" for net income -183,000,000).
+
+    A written number may stand for a candidate as it is, or for a share written in percent (0.052 as 5.2% or as
+    "5.2 points"). It may be rounded: 1.5 % relative, or half a unit of its last written digit when ``decimals`` is
+    given. Since v0.28.0 nothing else is allowed. Before, a number was also tried at a hundredth of its value against
+    a hundred times the candidate with a slack of half a point, so that 179.0% passed for 1.4% and 375 for 3.2%
+    (found by the verification activities VA.4 and VA.5, docs/verification.md).
+    """
     if magnitudes:
         candidates = candidates + [-c for c in candidates if c < 0]
+    half = Decimal(5).scaleb(-(decimals + 1)) if decimals is not None else None
     if unit in SCALES:
-        forms = [value * SCALES[unit]]
-    elif unit == "%":
-        forms = [value / 100, value]
+        written = value * SCALES[unit]
+        targets = list(candidates)
+        half = half * SCALES[unit] if half is not None else None
     else:
-        forms = [value, value / 100]
-    for v in forms:
-        for c in candidates:
-            if c == 0 and v == 0:
+        written = value
+        targets = list(candidates) + [c * 100 for c in candidates if unit == "%" or abs(c) <= Decimal("1.5")]
+    for t in targets:
+        if t == 0:
+            if written == 0:
                 return True
-            if c != 0:
-                rel = abs(v - c) / abs(c)
-                # writers round: allow 1.5% relative, or half a unit of the last shown digit
-                if rel <= Decimal("0.015") or abs(v - c) <= Decimal("0.0006"):
-                    return True
-            for scale in (Decimal(1), Decimal(100)):  # percentages may be rounded to whole numbers
-                if c != 0 and abs(v - c * scale) <= Decimal("0.51") * (1 if scale == 100 else 0) + Decimal("0.0006"):
-                    return True
+            continue
+        if abs(written - t) / abs(t) <= Decimal("0.015") or abs(written - t) <= Decimal("0.0006"):
+            return True
+        if half is not None and abs(written - t) <= half:
+            return True
     return False
 
 
@@ -350,9 +362,10 @@ def verify(sentences: list[NarrativeSentence], facts: list[Fact]) -> None:
             loss_words = bool(NEGATIVE_WORDS.search(text))
             for raw, value, unit in numbers_in(text):
                 found_any = True
-                if _matches(value, unit, cited, loss_words):
+                shown = written_decimals(raw)
+                if _matches(value, unit, cited, loss_words, shown):
                     continue
-                if _matches(value, unit, all_numbers, loss_words):
+                if _matches(value, unit, all_numbers, loss_words, shown):
                     elsewhere = True
                     problems.append(f"{raw}: matches a fact the sentence does not cite")
                 else:

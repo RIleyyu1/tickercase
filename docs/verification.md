@@ -153,8 +153,82 @@ evaluated on its own.
 
 ## 5. Results
 
-Not run yet. The results are added by a later commit.
+Run on 2026-12-02 between 23:31 and 00:10 UTC, after the commit `ada74c6` that holds the criteria above. The product
+under verification was the code of v0.27.0 (`a48a5ef`); VA.4 and VA.5 were run a second time on the corrected code of
+v0.28.0. Raw outputs: `docs/verification/` (result files and screenshots); the 30 timelines stay on the machine in
+`data/timings/ch14_va1`.
 
-## 6. Non-conformances
+| Id | Requirement | Activity | Result against the criterion | Verdict |
+|---|---|---|---|---|
+| VR.1 | StR11.4 | VA.1, 30 live runs | 30 of 30 runs reached the report. 90th percentile (27th value) 20.08 s; largest 21.59 s; mean 19.58 s, standard deviation 0.56 s, upper bound of the mean 19.75 s. Limits: 30, 45 and 30 s. No run had a failed source or a stored answer. | **Pass** |
+| VR.2 | NFR.1 | VA.2, simulation of SC.2 | Not run yet: needs a session of the Innoslate model. Added by a later commit. | Pending |
+| VR.3 | SR.1.2.2 | VA.3, 16 fault injections | 16 of 16: no exception left the service, a source error record named the failed source with a category, and the status was "evaluated with provider errors". | **Pass** |
+| VR.4 | SS.2.5 | VA.3b, live run with the market source out of reach, fallback off | The run did not reach the report. The one path reads the reference price from the same source when it reads the sentence; without it the page stopped at the confirmation with one plain line ("We could not get this stock's financial figures this time, so there is no answer") and no error page of the framework. No case was written, so no source error record exists. | **Fail** (NC.2) |
+| VR.5 | SR.1.6.2 | VA.4, planted wrong numbers | As found: 207 of 214 flagged, detection rate 96.7 %, lower bound 93.9 %. Limits: 99.0 % and 97.0 %. | **Fail** (NC.1) |
+| | | VA.4 again on v0.28.0, same seed and set | 214 of 214 flagged, 100 %, lower bound 98.6 %. | **Pass after correction** |
+| VR.6 | SS.6.3 | VA.5, wrong answers in the agreed schema | As found: 8 of 10 wrong sentences flagged; the percentage written 100 times too large was marked verified in both languages. 2 of 2 correct sentences verified. | **Fail** (NC.1) |
+| | | VA.5 again on v0.28.0 | 10 of 10 flagged, 2 of 2 verified, the stored counts equal the marks, the page prints one seal for each sentence. | **Pass after correction** |
+| VR.7 | StR10.3 | VA.6, stored live narrative on the page | Case `ebdcde30` (NVDA, written by the hosted model on 2026-10-05). The flagged sentence shows the warning seal ✖; the head reads "20/21 sentences pass · 1 with unsourced numbers". The reason ("35%: no matching fact") is on the page under the fold "Fact table and check details", not beside the sentence. Screenshot `va6_flagged_narrative.png`. | **Pass**, with observation OB.1 |
+| VR.8 | NFR.8 | VA.7, call sites and counted calls | (a) Two places send a request: `narrative.py::write_narrative` and `catalysts.py::call`. They are reached from the narrative key, the "write again" key, the UPDATE key of the event page, and after RUN only when the reader has switched on "write the narrative after each RUN" (off by default) with a key configured. No API route calls the model. `scripts/narrative_usage.py --call` is a developer's command. Call sites reachable without a key press or a setting of the user: 0. (b) 0 calls over 20 cases; 1 after the first request; 1 after the repeated request. | **Pass** |
 
-None recorded yet.
+What must be said about how the activities were run:
+
+- **VA.1.** The script plays the console pages (`TICKERCASE_UI=expert`), which were the only pages when it was written in
+  Chapter 10. The default page since v0.23.0 is the one path. Both call the same `CaseService.evaluate`, and the
+  measured interval is that call with the page update around it. One live run on the one path on the same evening
+  took 19.0 s from confirmation to the answer (`docs/verification/is6_live_answer.png`). During the first two minutes
+  of the session (about four runs) the test suite was running on the same machine in another folder; those runs are
+  in the sample. A2 alone took 12.69 s on average and 14.52 s at most, inside the 20 s of CR.2.0.1 in every run. The
+  30 runs sent 1,350 requests to the SEC and 1,050 to Yahoo; two requests were waited on or sent again, and none was refused.
+- **VA.4.** 229 sentences hold a number. For 15 of them no wrong value could be drawn that stayed clear of every cited
+  number (short sentences whose cited facts hold many numbers), so 214 were tried. The script treats a drawn value as
+  not wrong within 2 % of a cited number, and also within half a point of it or of a hundred times it, which is
+  wider than the 2 % written in the criterion; a wider margin leaves fewer and clearer trials. Of the 229 unchanged
+  sentences the checker marks 225 as verified, before and after the correction.
+- **VA.3b.** Two more observations were made after the failure, to describe it. They do not change the verdict. With
+  the fallback at its default of 72 hours and the same source out of reach, the answer opened with the main number of
+  47.3 % and the line that the market data was 0.2 hours old (36 stored answers were used). With only the option
+  source out of reach and the fallback off, the report opened in 12.5 s, the case status was "evaluated with provider
+  errors", the data page named `yahoo_finance_options` and `yahoo_finance_calendar` as failed, and the main number
+  was 55.6 % from the two methods left.
+
+**The automated suite.** 489 tests pass and one live test is skipped on v0.28.0 (459 before this chapter, 30 added by it). The suite began with the acceptance tests of v0.1.0 and has grown with every version; no test of an earlier chapter was removed or weakened to pass. The first run of the new tests failed in two places, which are NC.1.
+
+## 6. Non-conformances and their disposition
+
+No requirement and no criterion was changed after its result was known.
+
+**NC.1 The narrative checker accepted wrong numbers (VR.5, VR.6). Corrected.**
+- Found: seven planted numbers in 214 passed as verified (VA.4), and a percentage written 100 times too large passed
+  (VA.5). Examples from the stored narratives: 179.0 % accepted where the fact is 17.9 %, a target of 375 dollars where
+  the fact is 300, "200 trading days" where the fact is 20.
+- Cause: a code defect in `narrative._matches`. A written number was also tried at a hundredth of its value against a
+  hundred times each candidate, with a slack of half a point, so a number could match an unrelated small fact. The
+  slack was added in October to accept percentages rounded to a whole number.
+- Disposition: **repair and verify again.** Since v0.28.0 a written number matches a fact as it is or as a share
+  written in percent, within 1.5 % or within half a unit of its last written digit. The same activities were run
+  again with the same seed: 214 of 214 and 10 of 10. The marks of the 229 unchanged sentences did not move (225
+  verified), so the correction added no false alarm on this set.
+- Effect on stored cases: a stored narrative is checked again with the current rules each time it is shown, so the
+  older narratives now carry the stricter marks without a new call.
+- Why the earlier tests did not find it: `tests/test_narrative.py` checked invented numbers far from every fact. The
+  audit of 20 live narratives planned in Chapter 5 was never run. VA.5 is now part of the suite.
+
+**NC.2 With the market source out of reach and no stored answer, the one path gives no case (VR.4). Open, accepted as a limit.**
+- Found: the demonstration for SS.2.5 could not show the Source Guard at work, because the run never started: the
+  reference price of the claim comes from the same source.
+- Cause: a requirements defect. StR11.1 and NFR.2 say "complete the case on the failure of one external source". The
+  requirements derived from them (SR.1.2.2, SS.2.5) cover the failure of a request inside A2. No requirement covers
+  the request A1 makes for the reference price before confirmation (interface IF.2.1 used by C.1). On the console
+  the user can type the price; the one path has no field for it.
+- Disposition: **use as is, with the limit stated** in the handover package. The default fallback covers a stock asked
+  within the last 72 hours (observed). A stock asked for the first time during an outage gets no answer on the one
+  path. The line on the page names "financial figures" where the missing input is the price; that wording is recorded
+  as defect ID.5.
+- What the requirement should have been: "TickerCase shall accept the reference price from the Research User on the
+  failure of the market data source", allocated to C.1.2 and C.6.6, verified by this same demonstration.
+- SS.2.5 itself is supported by VA.3 (16 of 16) and by the observation with the option source out of reach. By the
+  criterion written for it, it is recorded as **not verified by demonstration**.
+
+**OB.1 (observation, no non-conformance).** The reason for a flag is one click away from the sentence. A reader who
+does not open the fold sees that a number is unsourced and not which one.

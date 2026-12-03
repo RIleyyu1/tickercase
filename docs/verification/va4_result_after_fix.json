@@ -1,0 +1,24 @@
+{
+  "summary": {
+    "seed": 5151,
+    "narratives": 12,
+    "sentences_with_numbers": 229,
+    "trials": 214,
+    "without_a_wrong_value": 15,
+    "flagged": 214,
+    "misses": 0,
+    "detection_rate": 1.0,
+    "lower_bound_95": 0.9860987779290118,
+    "unchanged_sentences": 229,
+    "unchanged_marked_verified": 225,
+    "by_status": {
+      "cited_elsewhere": 34,
+      "unsupported": 180
+    },
+    "by_language": {
+      "zh": 143,
+      "en": 71
+    }
+  },
+  "misses": []
+}

@@ -1,0 +1,373 @@
+{
+  "contract": "tickercase.model/1",
+  "supplier": {
+    "provider": "Anthropic",
+    "endpoint": "POST https://api.anthropic.com/v1/messages (beta, through the anthropic Python SDK)",
+    "default_model": "claude-opus-5-5",
+    "setting": "TICKERCASE_NARRATIVE_MODEL, TICKERCASE_NARRATIVE_EFFORT",
+    "structured_output": "output_config.format = json_schema; the answer is one JSON text block"
+  },
+  "IF.4.1 Narrative Model": {
+    "prompt_version": "4",
+    "request": "one user message holding the numbered fact table of the case (id, label, value, unit, source), one fact per line, in one language",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "logic_chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "resonance": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "divergences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "conclusion": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "upside": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "downside": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "fact_ids"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "logic_chain",
+        "resonance",
+        "divergences",
+        "conclusion",
+        "upside",
+        "downside"
+      ],
+      "additionalProperties": false
+    },
+    "units": "the model may change the unit of a fact (0.052 to 5.2 %, 42160000000 to 42.16B or 421.6亿) and round; it may not compute a new number",
+    "absence_and_errors": {
+      "no key or no SDK": "Narrative.status = not_configured; the case is unchanged",
+      "request fails": "Narrative.status = error with the error text; the case is unchanged",
+      "the model declines": "Narrative.status = refused",
+      "answer does not match the schema": "Narrative.status = error"
+    },
+    "responsibility": {
+      "validation": "TickerCase. narrative.verify marks every sentence: verified, qualitative, cited_elsewhere or unsupported",
+      "retry": "none by TickerCase; the supplier's server side fallback is asked for with fallbacks = default",
+      "failure_reporting": "TickerCase shows the status and the counts of checked and unsupported sentences on the narrative page"
+    },
+    "well_formed_and_wrong": "a number that matches no cited fact marks its sentence unsupported; the narrative never changes a number of the case"
+  },
+  "IF.4.2 Catalyst Proposals": {
+    "prompt_version": "3",
+    "request": "two calls: the themes of the company, then the catalysts with their dated events, each citing numbered sources (headlines and 8-K sentences)",
+    "themes_schema": {
+      "type": "object",
+      "properties": {
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "search_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "search_terms"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "themes"
+      ],
+      "additionalProperties": false
+    },
+    "catalysts_schema": {
+      "type": "object",
+      "properties": {
+        "catalysts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "updates": {
+                "type": "string"
+              },
+              "name_en": {
+                "type": "string"
+              },
+              "name_zh": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "product",
+                  "regulatory",
+                  "contract",
+                  "financing",
+                  "deal",
+                  "operations",
+                  "legal",
+                  "leadership",
+                  "other"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "upcoming",
+                  "in_progress",
+                  "achieved",
+                  "delayed",
+                  "cancelled"
+                ]
+              },
+              "expected": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down",
+                  "mixed"
+                ]
+              },
+              "summary_en": {
+                "type": "string"
+              },
+              "summary_zh": {
+                "type": "string"
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "search_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "events": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "change_en": {
+                      "type": "string"
+                    },
+                    "change_zh": {
+                      "type": "string"
+                    },
+                    "source_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "up",
+                        "down",
+                        "none"
+                      ]
+                    },
+                    "strength": {
+                      "type": "string",
+                      "enum": [
+                        "0",
+                        "1",
+                        "2",
+                        "3"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "change_en",
+                    "change_zh",
+                    "source_ids",
+                    "effect",
+                    "strength"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "updates",
+              "name_en",
+              "name_zh",
+              "kind",
+              "status",
+              "expected",
+              "direction",
+              "summary_en",
+              "summary_zh",
+              "source_ids",
+              "search_terms",
+              "events"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "catalysts"
+      ],
+      "additionalProperties": false
+    },
+    "units": "effect is one of up, down, none; strength is 0 to 3; the model gives no probability and no price",
+    "absence_and_errors": {
+      "no key, request fails, the model declines, answer does not match the schema": "the proposal carries the status and the error; the register and the main number are unchanged",
+      "a value outside the agreed values": "effect becomes none and strength 0, so the event counts for nothing",
+      "an event without a usable date": "dropped and counted"
+    },
+    "responsibility": {
+      "validation": "TickerCase. catalysts.check: cited ids exist, an event is dated like one of its sources within one day, the year of the stated timing and every number appear in a cited source",
+      "decision": "catalysts.prune keeps what passes and lists what does not, with the finding",
+      "retry": "none by TickerCase; server side fallback as for IF.4.1",
+      "failure_reporting": "the event page lists every entry left out and why"
+    },
+    "well_formed_and_wrong": {
+      "rule": "points = direction x strength x unit x 0.5^(age / half life), times the open factor for a story that has not ended",
+      "unit": 0.01,
+      "half_life_days": 30,
+      "max_age_days": 120,
+      "open_factor": 1.5,
+      "max_events": 5,
+      "cap": 0.05,
+      "containment": "one catalyst counts once; the sum is cut at the cap and at half of the way to 0 % or 100 %; the index of the methods is kept and shown beside the main number; the user can remove a catalyst and the number returns"
+    }
+  }
+}

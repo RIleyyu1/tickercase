@@ -17,7 +17,7 @@
 - **Separates the market from the stock.** The last 20 trading days are split into the part that came with the market, the part that came with similar stocks and the stock's own part, day by day with the SEC filings of each day; when the same claim is run again, the page shows why the probability moved (price parts, volatility, time, rate).
 - **Tracks what the price is waiting for.** A catalyst register per stock (a product launch, a deal, an approval): Claude proposes catalysts and their dated history from 8-K press releases and headlines, code checks every citation, date and number, you confirm, and each event shows how the stock reacted. Dated catalysts feed the event scenario.
 - **One step per page.** Three input steps (claim, check, run) and seven report pages (answer, methods, market, events, fundamentals, narrative, data), each answering one question, with explanations folded under ⓘ.
-- **Reproducible.** Live, record, replay and synthetic data modes, exact `Decimal` arithmetic, and 332 offline tests.
+- **Reproducible.** Live, record, replay and synthetic data modes, exact `Decimal` arithmetic, and 489 offline tests.
 
 Chinese and English interface. Research use only; not investment advice.
 
@@ -41,6 +41,17 @@ TickerCase is a stock-only take on [komako-workshop/digital-oracle](https://gith
 | M4 own history | share of past windows of the same length in which this stock rose enough | monthly closes; used in the range only when the history holds ≥ 4 non-overlapping windows |
 
 The range is [min, max] of the usable methods; the tier follows the middle estimate (<5% lottery, 5–20% unlikely, 20–50% possible, >50% likely). Where methods disagree, the page says which is higher and what each measures. Context layers: insider Form 4 transactions split by code (only P purchases and S sales are trades by choice; grants, exercises and tax withholding are not selling), Polymarket contracts on the ticker, CNN Fear & Greed, S&P 500 and Nasdaq-100 returns over the same length. The page shows each data step as it runs and which ones failed. A live RKLB run fetches all eleven steps in about 12 seconds.
+
+## Integrated, verified and handed over (v0.28.0)
+
+The last increment of the course (Lab Manual Chapters 13 and 14) put the parts together on a new checkout, checked every interface, and wrote down what a reader outside the team needs.
+
+- **Records.** [docs/traceability.md](docs/traceability.md): one table from need to requirement, function, module and test (83 requirements, every source file in a row). [docs/prompt-log.md](docs/prompt-log.md): every prompt typed to the coding assistant since 2026-10-06, with what it led to and the review; the earlier days are a stated gap. [docs/supplied-elements.md](docs/supplied-elements.md): every outside service and package with its pinned version and the terms read. [docs/decisions/](docs/decisions/README.md): eight records of where the build left the model.
+- **Integration.** [docs/integration.md](docs/integration.md): the sequence, what was confirmed at each interface, and eleven defects with their root causes. The boundary with the language model has a written contract now, [contracts/model-v1.json](contracts/model-v1.json).
+- **Verification.** [docs/verification.md](docs/verification.md): eight requirements, criteria written before the runs, results, and two non-conformances. Thirty live runs: 19.6 s on average, 21.6 s at most.
+- **Corrected.** The narrative checker accepted some wrong numbers (179.0 % passed where the fact is 17.9 %); a written number now matches a fact as it is or as a share in percent, within the rounding of its last digit. The page starts on the data source of the setting `TICKERCASE_SEC_MODE`, so the sample data can be used on the one path. Versions are pinned in `requirements.lock`.
+- **Handover.** [docs/handover.md](docs/handover.md): install, operate, the data it depends on, known limits (with the conditions under which the language model is not to be trusted), support and retirement. [docs/demo-script.md](docs/demo-script.md): the grader's sequence, played by `python scripts/demo_run.py primary --mode synthetic`.
+- Open: with the market source away and no stored answer the one path gives no answer; the big news card does not tell a departure from a return.
 
 ## Companies that file from abroad (v0.27.0)
 
@@ -362,7 +373,7 @@ Every number in the report comes from the calculations, checks and data of the c
 
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -c requirements.lock -e ".[dev]"   # the pinned versions of the tested build
 cp .env.example .env    # set SEC_USER_AGENT for live SEC requests
 pytest                  # offline test suite
 ```

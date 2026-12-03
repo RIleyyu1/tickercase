@@ -1,0 +1,77 @@
+{
+ "runs": 30,
+ "completed": 30,
+ "not_completed": [],
+ "seconds": [
+  19.63,
+  19.18,
+  19.42,
+  18.94,
+  18.85,
+  19.6,
+  19.36,
+  19.25,
+  18.95,
+  19.78,
+  19.12,
+  19.3,
+  19.52,
+  19.86,
+  19.31,
+  19.62,
+  19.59,
+  20.9,
+  19.2,
+  19.81,
+  19.27,
+  20.08,
+  19.38,
+  19.36,
+  20.29,
+  19.83,
+  19.5,
+  19.5,
+  19.41,
+  21.59
+ ],
+ "p90_nearest_rank": 20.08,
+ "p90_rank": 27,
+ "max": 21.59,
+ "min": 18.85,
+ "mean": 19.58,
+ "sd": 0.56,
+ "upper_95_of_mean": 19.75,
+ "runs_over_limit": 0,
+ "criterion": {
+  "p90_at_most_30": true,
+  "max_at_most_45": true,
+  "upper_bound_of_mean_at_most_30": true,
+  "pass": true
+ },
+ "cases": 30,
+ "cases_with_a_failed_source": 0,
+ "cases_with_a_stored_answer": 0,
+ "source_errors": {},
+ "requests_by_host": {
+  "SEC EDGAR": 1350,
+  "Yahoo Finance": 1050,
+  "Polymarket": 30,
+  "CNN Fear and Greed": 30,
+  "Google News": 31
+ },
+ "requests_sent_again_or_waited_on": 2,
+ "timelines_by_status": {
+  "evaluated, source errors 0": 30
+ },
+ "a2_seconds": {
+  "mean": 12.69,
+  "max": 14.52,
+  "over_20": 0
+ },
+ "main_number_min_max": [
+  0.4734,
+  0.4734
+ ],
+ "first_run_started": "2026-12-02T23:31:24.476496+00:00",
+ "last_run_started": "2026-12-02T23:46:07.629709+00:00"
+}

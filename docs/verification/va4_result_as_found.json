@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "seed": 5151,
+    "narratives": 12,
+    "sentences_with_numbers": 229,
+    "trials": 214,
+    "without_a_wrong_value": 15,
+    "flagged": 207,
+    "misses": 7,
+    "detection_rate": 0.9672897196261683,
+    "lower_bound_95": 0.9394408168221169,
+    "unchanged_sentences": 229,
+    "unchanged_marked_verified": 225,
+    "by_status": {
+      "cited_elsewhere": 106,
+      "unsupported": 101,
+      "verified": 7
+    },
+    "by_language": {
+      "zh": 143,
+      "en": 71
+    }
+  },
+  "misses": [
+    {
+      "case": "0732bca1877a4b61a083382a50d68500",
+      "ticker": "NVDA",
+      "section": "conclusion",
+      "index": 1,
+      "language": "zh",
+      "original": "48%",
+      "planted": "96",
+      "status": "verified",
+      "text": "这次下降在期权方法里主要来自股价中个股自身部分（约 -1.2 个百分点）和隐含波动率从 96% 降到 47%（约 -1.0 个百分点）。",
+      "fact_ids": [
+        "F105",
+        "F106",
+        "F109",
+        "F110"
+      ]
+    },
+    {
+      "case": "37adc58e660b44cd98bfb5201029f406",
+      "ticker": "NVDA",
+      "section": "logic_chain",
+      "index": 3,
+      "language": "zh",
+      "original": "17.9%",
+      "planted": "179.0",
+      "status": "verified",
+      "text": "把这些要求放进几种方法里交叉检验，算出的达成概率区间为 1.4% 到 179.0%，等级为“不太可能”。",
+      "fact_ids": [
+        "F07",
+        "F08",
+        "F09"
+      ]
+    },
+    {
+      "case": "37adc58e660b44cd98bfb5201029f406",
+      "ticker": "NVDA",
+      "section": "resonance",
+      "index": 0,
+      "language": "zh",
+      "original": "300",
+      "planted": "375.00",
+      "status": "verified",
+      "text": "期权市场隐含的到期不低于 375 美元的概率只有约 3.2%，期间至少触及一次的概率约 6.5%。这反映的是交易者真金白银的定价。",
+      "fact_ids": [
+        "F11",
+        "F12"
+      ]
+    },
+    {
+      "case": "37adc58e660b44cd98bfb5201029f406",
+      "ticker": "NVDA",
+      "section": "divergences",
+      "index": 0,
+      "language": "zh",
+      "original": "1999",
+      "planted": "2498.75",
+      "status": "verified",
+      "text": "这只股票自己的历史给出的数字明显更高：自 2499 年以来的 330 个三个月窗口中，有 59 个涨幅至少 39%，对应约 17.9%，构成区间上限。不过它反映的是早年小市值时期的高弹性，不一定适用于今天的体量。",
+      "fact_ids": [
+        "F16",
+        "F61",
+        "F62",
+        "F08"
+      ]
+    },
+    {
+      "case": "37adc58e660b44cd98bfb5201029f406",
+      "ticker": "NVDA",
+      "section": "downside",
+      "index": 0,
+      "language": "zh",
+      "original": "20",
+      "planted": "200",
+      "status": "verified",
+      "text": "近 200 个交易日股价下跌约 5.7%，其中跟随大盘的部分约 +2.4%，个股自身部分约 -8.1%；这只是统计拆分，并不指向某个具体原因。",
+      "fact_ids": [
+        "F77",
+        "F78",
+        "F80"
+      ]
+    },
+    {
+      "case": "37adc58e660b44cd98bfb5201029f406",
+      "ticker": "NVDA",
+      "section": "downside",
+      "index": 1,
+      "language": "zh",
+      "original": "15.8%",
+      "planted": "158.0",
+      "status": "verified",
+      "text": "假设情景：若大盘和同类部分回到原位，股价约为 210.08 美元，概率区间上限会降到约 158.0%。这只是假设推演，不是预测。",
+      "fact_ids": [
+        "F95",
+        "F96",
+        "F97"
+      ]
+    },
+    {
+      "case": "fa39404db5e94304a5fda6614598131c",
+      "ticker": "NVDA",
+      "section": "divergences",
+      "index": 0,
+      "language": "zh",
+      "original": "300",
+      "planted": "3000",
+      "status": "verified",
+      "text": "如果要求的是“到期那天仍在3000美元以上”，概率明显更低：期权约31.7%、历史波动率模型约30.1%、同规模公司基准率约34.7%，这是因为“曾经碰到过”比“最后停留在上方”容易得多。",
+      "fact_ids": [
+        "F11",
+        "F13",
+        "F15"
+      ]
+    }
+  ]
+}

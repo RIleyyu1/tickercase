@@ -676,6 +676,14 @@ def _build_service() -> CaseService:
 _shared_service = st.cache_resource(_build_service)
 
 
+def read_dotenv_mode() -> str:
+    """TICKERCASE_SEC_MODE as the settings read it (the environment first, then the local .env)."""
+    try:
+        return get_service().settings.sec_mode or ""
+    except Exception:
+        return ""
+
+
 def get_service() -> CaseService:
     """The service of the page. It is shared by every session, so a response fetched for one case can serve the next.
 
@@ -699,7 +707,10 @@ def _init_state() -> None:
     st.session_state.setdefault("f_share_mode", "trend")
     st.session_state.setdefault("f_price_condition", "end")
     st.session_state.setdefault("example_values", {})
-    st.session_state.setdefault("sec_mode", "live")
+    # the data source the page starts with is the setting TICKERCASE_SEC_MODE (v0.28.0; before, the page always started on
+    # "live", so the one path could not be run on the sample data without the console: defect ID.3 of docs/integration.md)
+    configured = (os.environ.get("TICKERCASE_SEC_MODE") or read_dotenv_mode() or "live").strip().lower()
+    st.session_state.setdefault("sec_mode", configured if configured in ("live", "record", "replay", "synthetic") else "live")
     st.session_state.setdefault("lang", "zh")
     # the simple view is the default; TICKERCASE_UI=expert opens the console with its three input steps and seven report pages
     st.session_state.setdefault("ui", "expert" if os.environ.get("TICKERCASE_UI", "").strip().lower() == "expert" else "simple")

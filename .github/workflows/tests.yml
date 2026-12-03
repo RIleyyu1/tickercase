@@ -15,8 +15,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -c requirements.lock -e ".[dev]"
       - name: Functional requirements of A2 (one test per requirement ID)
         run: pytest tests/test_functional_requirements.py -v
+      - name: Consolidated traceability names only what exists
+        run: python scripts/build_traceability.py --check
       - name: Whole offline suite
         run: pytest -q
