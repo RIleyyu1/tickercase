@@ -1,0 +1,23 @@
+{
+ "runs": 1000,
+ "completed": 1000,
+ "not_completed": 0,
+ "mean": 19.72,
+ "sd": 0.85,
+ "min": 17.15,
+ "max": 23.47,
+ "median": 19.72,
+ "p90": 20.82,
+ "p99": 21.69,
+ "over_30": 0,
+ "over_20": 353,
+ "run_to_report_mean": 18.74,
+ "measured_mean_va1": 19.58,
+ "relative_gap_of_means": 0.0073,
+ "criterion": {
+  "p90_at_most_30": true,
+  "model_within_20_percent_of_measurement": true,
+  "pass": true
+ },
+ "objective_p90_at_most_20": false
+}

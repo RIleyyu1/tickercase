@@ -1,0 +1,224 @@
+{
+ "C.2 Evidence Acquisition Subsystem Component Requirements Specification": {
+  "n": 17,
+  "mean": 72.2,
+  "dist": [
+   [
+    67,
+    9
+   ],
+   [
+    78,
+    8
+   ]
+  ],
+  "attrs": {
+   "Correct": 17,
+   "Feasible": 17,
+   "Unambiguous": 9
+  },
+  "msgs": [
+   [
+    17,
+    "Feasible",
+    "Requires Human Verification"
+   ],
+   [
+    9,
+    "Correct",
+    "Please resolve issues found with the Complete, Singular, and/or Unambiguous attr"
+   ],
+   [
+    9,
+    "Unambiguous",
+    "R37 - Contains undefined acronym(s) without \"relates\" relationship(s) to Acronym"
+   ],
+   [
+    8,
+    "Correct",
+    "Requires Human Verification"
+   ]
+  ]
+ },
+ "TickerCase Stakeholder Requirements Document": {
+  "n": 73,
+  "mean": 86.2,
+  "dist": [
+   [
+    33,
+    15
+   ],
+   [
+    100,
+    58
+   ]
+  ],
+  "attrs": {
+   "Singular": 15,
+   "Correct": 15,
+   "Conforming": 15,
+   "Unambiguous": 15,
+   "Feasible": 15,
+   "Necessary": 15
+  },
+  "msgs": [
+   [
+    15,
+    "Conforming",
+    "Must contain one of these verbs: [needs, need, will, should, shall, must]"
+   ],
+   [
+    15,
+    "Correct",
+    "Please resolve issues found with the Complete, Singular, and/or Unambiguous attr"
+   ],
+   [
+    15,
+    "Necessary",
+    "R30 - Number is not unique."
+   ],
+   [
+    14,
+    "Feasible",
+    "Requires Human Verification"
+   ],
+   [
+    10,
+    "Singular",
+    "R18 - Contains multiple sentences."
+   ],
+   [
+    10,
+    "Unambiguous",
+    "R37 - Contains undefined acronym(s) without \"relates\" relationship(s) to Acronym"
+   ],
+   [
+    5,
+    "Singular",
+    "Must be a complete sentence."
+   ],
+   [
+    3,
+    "Unambiguous",
+    "R5 - Contains indefinite article(s): [a]. Consider replacing with the definite a"
+   ],
+   [
+    1,
+    "Feasible",
+    "R26 - Potential use of absolutes detected: [every]"
+   ],
+   [
+    1,
+    "Unambiguous",
+    "R24 - Personal/indefinite pronoun detected: [every]"
+   ],
+   [
+    1,
+    "Unambiguous",
+    "R7 - Contains vague terms: [present]"
+   ]
+  ]
+ },
+ "TickerCase System Requirements Document": {
+  "n": 90,
+  "mean": 71.2,
+  "dist": [
+   [
+    56,
+    4
+   ],
+   [
+    67,
+    48
+   ],
+   [
+    78,
+    38
+   ]
+  ],
+  "attrs": {
+   "Correct": 90,
+   "Feasible": 90,
+   "Necessary": 40,
+   "Unambiguous": 16
+  },
+  "msgs": [
+   [
+    90,
+    "Feasible",
+    "Requires Human Verification"
+   ],
+   [
+    74,
+    "Correct",
+    "Requires Human Verification"
+   ],
+   [
+    40,
+    "Necessary",
+    "R30 - Number is not unique."
+   ],
+   [
+    16,
+    "Correct",
+    "Please resolve issues found with the Complete, Singular, and/or Unambiguous attr"
+   ],
+   [
+    12,
+    "Unambiguous",
+    "R37 - Contains undefined acronym(s) without \"relates\" relationship(s) to Acronym"
+   ],
+   [
+    3,
+    "Unambiguous",
+    "R6 - Unit(s) not consistent with a primary measurement system (i.e., British Imp"
+   ],
+   [
+    1,
+    "Unambiguous",
+    "R7 - Contains vague terms: [plain]"
+   ]
+  ]
+ },
+ "TickerCase System Specification (Design Output Requirements)": {
+  "n": 36,
+  "mean": 74.9,
+  "dist": [
+   [
+    67,
+    10
+   ],
+   [
+    78,
+    26
+   ]
+  ],
+  "attrs": {
+   "Correct": 36,
+   "Feasible": 36,
+   "Unambiguous": 10
+  },
+  "msgs": [
+   [
+    36,
+    "Feasible",
+    "Requires Human Verification"
+   ],
+   [
+    26,
+    "Correct",
+    "Requires Human Verification"
+   ],
+   [
+    10,
+    "Correct",
+    "Please resolve issues found with the Complete, Singular, and/or Unambiguous attr"
+   ],
+   [
+    10,
+    "Unambiguous",
+    "R37 - Contains undefined acronym(s) without \"relates\" relationship(s) to Acronym"
+   ]
+  ]
+ }
+}

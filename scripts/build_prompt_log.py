@@ -138,7 +138,7 @@ LEFT_OUT_AT = {
     "2026-11-18T23:55": "mail", "2026-11-18T23:56": "mail", "2026-11-18T23:58": "mail",
     "2026-11-28T00:15": "presentation", "2026-11-28T22:14": "presentation", "2026-11-29T00:48": "presentation", "2026-11-29T19:35": "presentation",
     "2026-11-29T20:05": "presentation", "2026-11-30T00:04": "presentation", "2026-11-30T05:35": "presentation",
-    "2026-11-30T16:40": "operation", "2026-11-30T16:41": "operation",
+    "2026-11-30T16:40": "operation", "2026-11-30T16:41": "operation", "2026-12-03T00:42": "operation",
 }
 KINDS = {"G": "generation asked for", "R": "review by the developer", "D": "decision", "X": "sent back or defect reported",
          "Q": "question", "P": "accepted and released"}
@@ -192,6 +192,7 @@ def main() -> int:
     parser.add_argument("transcripts")
     parser.add_argument("--out", default=str(ROOT / "docs" / "prompt-log.md"))
     parser.add_argument("--head", default=str(ROOT / "docs" / "prompt-log-head.md"))
+    parser.add_argument("--without-text", action="store_true", help="leave the typed text out (the public copy); the course report holds it")
     args = parser.parse_args()
     rows = typed_prompts(Path(args.transcripts))
     kept, left, unknown = [], Counter(), []
@@ -217,7 +218,7 @@ def main() -> int:
     lines.append("| No. | Time (UTC) | Chapter | Kind | Prompt, as typed | What it led to, and the review |")
     lines.append("|---|---|---|---|---|---|")
     for i, (r, (chapter, kind, note)) in enumerate(kept, start=1):
-        lines.append(f"| {i} | {r['ts'][:16].replace('T', ' ')} | {chapter} | {KINDS[kind]} | {cell(r['text'])} | {note} |")
+        lines.append(f"| {i} | {r['ts'][:16].replace('T', ' ')} | {chapter} | {KINDS[kind]} | {'(text in the course report)' if args.without_text else cell(r['text'])} | {note} |")
     lines.append("")
     lines.append("## Counts made by the script\n")
     by_kind = Counter(n[1] for _, n in kept)

@@ -161,7 +161,7 @@ v0.28.0. Raw outputs: `docs/verification/` (result files and screenshots); the 3
 | Id | Requirement | Activity | Result against the criterion | Verdict |
 |---|---|---|---|---|
 | VR.1 | StR11.4 | VA.1, 30 live runs | 30 of 30 runs reached the report. 90th percentile (27th value) 20.08 s; largest 21.59 s; mean 19.58 s, standard deviation 0.56 s, upper bound of the mean 19.75 s. Limits: 30, 45 and 30 s. No run had a failed source or a stored answer. | **Pass** |
-| VR.2 | NFR.1 | VA.2, simulation of SC.2 | Not run yet: needs a session of the Innoslate model. Added by a later commit. | Pending |
+| VR.2 | NFR.1 | VA.2, simulation of SC.2 | 1,000 of 1,000 simulated runs completed. 90th percentile 20.82 s, mean 19.72 s, standard deviation 0.85 s, largest 23.47 s; 0 runs over 30 s. 353 runs are over the objective of 20 s, so the objective is not met at the 90th percentile. The simulated mean is 0.7 % from the measured mean of VA.1, inside the 20 % of the condition, so the simulation is accepted. | **Pass** |
 | VR.3 | SR.1.2.2 | VA.3, 16 fault injections | 16 of 16: no exception left the service, a source error record named the failed source with a category, and the status was "evaluated with provider errors". | **Pass** |
 | VR.4 | SS.2.5 | VA.3b, live run with the market source out of reach, fallback off | The run did not reach the report. The one path reads the reference price from the same source when it reads the sentence; without it the page stopped at the confirmation with one plain line ("We could not get this stock's financial figures this time, so there is no answer") and no error page of the framework. No case was written, so no source error record exists. | **Fail** (NC.2) |
 | VR.5 | SR.1.6.2 | VA.4, planted wrong numbers | As found: 207 of 214 flagged, detection rate 96.7 %, lower bound 93.9 %. Limits: 99.0 % and 97.0 %. | **Fail** (NC.1) |
@@ -180,6 +180,7 @@ What must be said about how the activities were run:
   of the session (about four runs) the test suite was running on the same machine in another folder; those runs are
   in the sample. A2 alone took 12.69 s on average and 14.52 s at most, inside the 20 s of CR.2.0.1 in every run. The
   30 runs sent 1,350 requests to the SEC and 1,050 to Yahoo; two requests were waited on or sent again, and none was refused.
+- **VA.2.** Run on 2026-12-03 at about 00:40 UTC in Innoslate (project 650, discrete event simulator on SC.2). The simulated interval starts when the user's confirmation ends and so holds the fingerprint step, which the measured interval of VA.1 (from RUN pressed) does not; counted from the same point as VA.1 the simulated mean is 18.74 s, 4.3 % under the measured mean. The durations of the model were fitted in Chapter 10 to runs of the sequential product, and the parallel structure of SC.2 was then predicted from them; this run is the first comparison of that prediction with a measurement of the parallel product.
 - **VA.4.** 229 sentences hold a number. For 15 of them no wrong value could be drawn that stayed clear of every cited
   number (short sentences whose cited facts hold many numbers), so 214 were tried. The script treats a drawn value as
   not wrong within 2 % of a cited number, and also within half a point of it or of a hundred times it, which is

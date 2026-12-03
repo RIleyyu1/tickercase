@@ -8,6 +8,8 @@ Lab Manual Chapter 13, Part 1. The provenance record of the code and of the mode
 - **Source.** The assistant writes a transcript of every session while it runs, one line for each message with its
   time. `scripts/build_prompt_log.py` copies every message the developer typed from those transcripts, in order. The
   prompt text and the time are the record as it was written on the day. Most prompts are in Chinese, as typed.
+  The copy in the public repository gives the time, the kind and the outcome of every entry and leaves the typed
+  text out; the course report holds the full text.
 - **Written afterwards.** The three columns Chapter, Kind and "What it led to, and the review" were written on
   2026-12-02 from the commit history, from the assistant's replies in the same transcripts and from the handoff note
   of each round. They are an index to the record. They are marked here so that nobody takes them for the record.
